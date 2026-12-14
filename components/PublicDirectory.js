@@ -38,12 +38,20 @@ const tombolHalaman = (aktif) =>
 
 const KUNCI_SIMPAN = "direktori-umkm";
 
-/* daftar nomor halaman ringkas: 1 … 26 27 28 … 31 ("…" = elipsis) */
+/* daftar nomor halaman ringkas: 3 halaman pertama, 3 terakhir, dan
+   tetangga halaman aktif, mis. 1 2 3 … 32 33 34 atau
+   1 2 3 … 14 15 16 … 32 33 34 ("…" = elipsis) */
 function nomorHalaman(hal, total) {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-  if (hal <= 4) return [1, 2, 3, 4, 5, "…", total];
-  if (hal >= total - 3) return [1, "…", total - 4, total - 3, total - 2, total - 1, total];
-  return [1, "…", hal - 1, hal, hal + 1, "…", total];
+  const set = new Set([1, 2, 3, total - 2, total - 1, total, hal - 1, hal, hal + 1]);
+  const nomor = [...set].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
+  const hasil = [];
+  nomor.forEach((p, i) => {
+    const sebelum = nomor[i - 1];
+    if (i > 0 && p - sebelum === 2) hasil.push(p - 1); // celah 1 halaman: tampilkan saja
+    else if (i > 0 && p - sebelum > 2) hasil.push("…");
+    hasil.push(p);
+  });
+  return hasil;
 }
 
 export default function PublicDirectory({ data }) {
