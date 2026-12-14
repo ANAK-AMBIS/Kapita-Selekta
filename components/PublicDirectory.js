@@ -97,12 +97,19 @@ export default function PublicDirectory({ data }) {
     try {
       const s = JSON.parse(sessionStorage.getItem(KUNCI_SIMPAN));
       if (s) {
-        simpanan.current = s;
+        simpanan.current = { ...s, y: Number(sessionStorage.getItem(KUNCI_SIMPAN + "-y")) || 0 };
         setQ(s.q || "");
         setCat(s.cat || "Semua");
         setRt(s.rt || "Semua");
       }
     } catch {}
+  }, []);
+
+  /* catat posisi gulir setiap kali halaman digulir */
+  useEffect(() => {
+    const onScroll = () => sessionStorage.setItem(KUNCI_SIMPAN + "-y", String(Math.round(window.scrollY)));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const [siap, setSiap] = useState(false); // true setelah pemulihan selesai
@@ -114,7 +121,9 @@ export default function PublicDirectory({ data }) {
       simpanan.current = null;
       setPage(s.page || 1);
       setSiap(true);
-      if (s.page > 1) document.getElementById("direktori")?.scrollIntoView();
+      /* kembalikan posisi gulir persis; "instant" karena html di
+         globals.css memakai scroll-behavior smooth */
+      setTimeout(() => window.scrollTo({ top: s.y, behavior: "instant" }), 0);
     } else if (!s) {
       if (kunciLalu.current !== null && kunciLalu.current !== k) setPage(1);
       setSiap(true);
