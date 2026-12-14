@@ -14,6 +14,7 @@ import { DetailModal, UmkmFormModal, HapusModal, IuranModal } from "./panel/Moda
 import { AkunBuatModal, AkunResetModal, AkunHapusModal } from "./panel/AkunModals";
 import { useIngat, bacaIngat, simpanIngat, hapusSemuaIngat } from "./panel/ingat";
 import { AKAR, BTN_PRIMARY } from "./panel/kelas";
+import PanelSkeleton from "./panel/PanelSkeleton";
 
 /* layar memuat / gagal memuat */
 const MUAT = AKAR + " flex flex-col items-center justify-center gap-3.5 text-p-muted font-semibold";
@@ -141,14 +142,7 @@ export default function PanelApp() {
     }
   }
 
-  if (!siap) {
-    return (
-      <div className={MUAT} role="status" aria-live="polite">
-        <span className="w-7 h-7 rounded-full border-[3px] border-p-line border-t-p-green animate-pspin" aria-hidden="true" />
-        <span>Memuat data panel...</span>
-      </div>
-    );
-  }
+  if (!siap) return <PanelSkeleton />;
 
   if (gagalMuat || !sesi) {
     return (
