@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 
@@ -22,11 +22,6 @@ export default function LoginForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-
-  /* sudah login → langsung ke panel */
-  useEffect(() => {
-    api("/auth/me").then(() => router.replace("/panel")).catch(() => {});
-  }, [router]);
 
   async function submit(e) {
     e.preventDefault();
