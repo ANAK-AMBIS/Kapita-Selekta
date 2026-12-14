@@ -36,6 +36,8 @@ const tombolHalaman = (aktif) =>
     ? "bg-green border-green text-white"
     : "bg-white border-line text-ink enabled:hover:border-green enabled:hover:text-green-dark");
 
+const KUNCI_SIMPAN = "direktori-umkm";
+
 /* daftar nomor halaman ringkas: 1 … 26 27 28 … 31 ("…" = elipsis) */
 function nomorHalaman(hal, total) {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
@@ -79,9 +81,46 @@ export default function PublicDirectory({ data }) {
   /* pagination: 6 per halaman, kembali ke hal. 1 saat filter berubah */
   const PER_PAGE = 6;
   const [page, setPage] = useState(1);
-  useEffect(() => { setPage(1); }, [qu, cat, rt]);
+
+  /* pulihkan pencarian, filter & halaman terakhir (mis. setelah buka
+     detail UMKM lalu tekan back). Disimpan di sessionStorage. */
+  const simpanan = useRef(null);
+  useEffect(() => {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(KUNCI_SIMPAN));
+      if (s) {
+        simpanan.current = s;
+        setQ(s.q || "");
+        setCat(s.cat || "Semua");
+        setRt(s.rt || "Semua");
+      }
+    } catch {}
+  }, []);
+
+  const [siap, setSiap] = useState(false); // true setelah pemulihan selesai
+  const kunciLalu = useRef(null);
+  useEffect(() => {
+    const k = JSON.stringify([qu, cat, rt]);
+    const s = simpanan.current;
+    if (s && k === JSON.stringify([s.qu, s.cat, s.rt])) {
+      simpanan.current = null;
+      setPage(s.page || 1);
+      setSiap(true);
+      if (s.page > 1) document.getElementById("direktori")?.scrollIntoView();
+    } else if (!s) {
+      if (kunciLalu.current !== null && kunciLalu.current !== k) setPage(1);
+      setSiap(true);
+    }
+    kunciLalu.current = k;
+  }, [qu, cat, rt]);
+
   const totalPage = Math.max(1, Math.ceil(cocok.length / PER_PAGE));
   const hal = Math.min(page, totalPage);
+
+  useEffect(() => {
+    if (!siap) return; // jangan timpa sebelum selesai dipulihkan
+    sessionStorage.setItem(KUNCI_SIMPAN, JSON.stringify({ q, qu, cat, rt, page: hal }));
+  }, [siap, q, qu, cat, rt, hal]);
   const tampil = cocok.slice((hal - 1) * PER_PAGE, hal * PER_PAGE);
   const goto = (p) => {
     setPage(p);
