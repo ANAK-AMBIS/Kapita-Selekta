@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Menu01Icon, Cancel01Icon, Login03Icon } from "@hugeicons/core-free-icons";
 import { CONTAINER, FOKUS_HIJAU } from "@/components/kelas";
@@ -20,6 +21,7 @@ const LINKS = [
 export default function PublicNavbar({ variant = "overlay" }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -78,7 +80,14 @@ export default function PublicNavbar({ variant = "overlay" }) {
                   ? " text-ink hover:bg-green-light hover:text-green-dark max-[768px]:hover:text-green-dark"
                   : " text-[rgba(255,255,255,0.92)] hover:bg-[rgba(255,255,255,0.15)] hover:text-white")
               }
-              onClick={() => setOpen(false)}
+              onClick={(e) => {
+                setOpen(false);
+                /* sudah di beranda: cukup gulir ke atas, tanpa minta ulang data ke server */
+                if (l.href === "/" && pathname === "/") {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
             >
               {l.label}
             </Link>
