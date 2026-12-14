@@ -36,6 +36,14 @@ const tombolHalaman = (aktif) =>
     ? "bg-green border-green text-white"
     : "bg-white border-line text-ink enabled:hover:border-green enabled:hover:text-green-dark");
 
+/* daftar nomor halaman ringkas: 1 … 26 27 28 … 31 ("…" = elipsis) */
+function nomorHalaman(hal, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  if (hal <= 4) return [1, 2, 3, 4, 5, "…", total];
+  if (hal >= total - 3) return [1, "…", total - 4, total - 3, total - 2, total - 1, total];
+  return [1, "…", hal - 1, hal, hal + 1, "…", total];
+}
+
 export default function PublicDirectory({ data }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("Semua");
@@ -246,18 +254,25 @@ export default function PublicDirectory({ data }) {
         )}
 
         {totalPage > 1 && (
-          <nav className="flex justify-center flex-wrap gap-2 mt-10" aria-label="Halaman daftar UMKM">
+          <nav className="flex justify-center items-center gap-2 mt-10" aria-label="Halaman daftar UMKM">
             <button className={tombolHalaman(false)} onClick={() => goto(hal - 1)} disabled={hal === 1} aria-label="Halaman sebelumnya">‹</button>
-            {Array.from({ length: totalPage }, (_, i) => i + 1).map((p) => (
-              <button
-                key={p}
-                className={tombolHalaman(p === hal)}
-                onClick={() => goto(p)}
-                aria-current={p === hal ? "page" : undefined}
-              >
-                {p}
-              </button>
-            ))}
+            {nomorHalaman(hal, totalPage).map((p, i) =>
+              p === "…" ? (
+                <span key={"e" + i} className="min-w-6 text-center text-muted select-none max-[640px]:hidden" aria-hidden="true">…</span>
+              ) : (
+                <button
+                  key={p}
+                  className={tombolHalaman(p === hal) + " max-[640px]:hidden"}
+                  onClick={() => goto(p)}
+                  aria-current={p === hal ? "page" : undefined}
+                >
+                  {p}
+                </button>
+              )
+            )}
+            <span className="hidden max-[640px]:inline px-3 text-[14px] font-semibold text-ink">
+              Halaman {hal} dari {totalPage}
+            </span>
             <button className={tombolHalaman(false)} onClick={() => goto(hal + 1)} disabled={hal === totalPage} aria-label="Halaman berikutnya">›</button>
           </nav>
         )}
