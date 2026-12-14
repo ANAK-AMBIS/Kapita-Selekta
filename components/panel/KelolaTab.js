@@ -3,11 +3,12 @@
 import { useIngat } from "./ingat";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Add01Icon, Search01Icon, Cancel01Icon, PencilEdit02Icon, Delete02Icon, ArrowLeft01Icon, ArrowRight01Icon, Key01Icon,
+  Add01Icon, Search01Icon, Cancel01Icon, PencilEdit02Icon, Delete02Icon, Key01Icon,
 } from "@hugeicons/core-free-icons";
 import { useDebounce } from "@/lib/useDebounce";
 import { KATEGORI } from "@/data/umkm";
-import { RTS, PER_PAGE, rtOf } from "@/lib/umkm";
+import { RTS, rtOf } from "@/lib/umkm";
+import Halaman, { potongHalaman, InfoHalaman } from "./Halaman";
 import KategoriIcon from "@/components/KategoriIcon";
 import Pilihan from "./Pilihan";
 import {
@@ -18,11 +19,6 @@ import {
 
 /* kolom berlabel di tampilan HP (label diambil dari data-label) */
 const TD_LABEL = TD + " " + TD_HP_LABEL + " max-[760px]:pl-[52px] max-[760px]:before:min-w-16";
-
-/* tombol halaman sebelumnya / berikutnya */
-const PAGE_BTN =
-  "w-10 h-10 coarse:w-11 coarse:h-11 coarse:min-h-11 p-0 rounded-[10px] grid place-items-center border border-p-line-strong " +
-  "bg-p-card text-p-text text-[13px] cursor-pointer enabled:hover:border-p-faint disabled:opacity-40 disabled:cursor-not-allowed";
 
 /* Tab "Data UMKM": ringkasan, filter RT/kategori, pencarian, tabel berhalaman */
 export default function KelolaTab({
@@ -46,10 +42,7 @@ export default function KelolaTab({
     return okCat && okQ;
   });
 
-  const totalPage = Math.max(1, Math.ceil(cocok.length / PER_PAGE));
-  const curPage = Math.min(page, totalPage);
-  const awal = (curPage - 1) * PER_PAGE;
-  const tampil = cocok.slice(awal, awal + PER_PAGE);
+  const { totalPage, curPage, awal, tampil } = potongHalaman(cocok, page);
   const adaFilter = cat !== "Semua" || qu !== "";
 
   const tanpaFoto = diRt.filter((d) => !d.foto).length;
@@ -209,28 +202,8 @@ export default function KelolaTab({
         </div>
 
         <div className={FOOT}>
-          <span>
-            {cocok.length === 0
-              ? "0 usaha"
-              : <>Menampilkan <b className="text-p-text font-bold">{awal + 1}&ndash;{awal + tampil.length}</b> dari <b className="text-p-text font-bold">{cocok.length}</b> usaha</>}
-          </span>
-          {totalPage > 1 && (
-            <span className="inline-flex items-center gap-2 tabular-nums">
-              <button
-                type="button" className={PAGE_BTN} aria-label="Halaman sebelumnya"
-                disabled={curPage <= 1} onClick={() => setPage(curPage - 1)}
-              >
-                <HugeiconsIcon icon={ArrowLeft01Icon} size={18} aria-hidden="true" />
-              </button>
-              <span aria-live="polite">{curPage} / {totalPage}</span>
-              <button
-                type="button" className={PAGE_BTN} aria-label="Halaman berikutnya"
-                disabled={curPage >= totalPage} onClick={() => setPage(curPage + 1)}
-              >
-                <HugeiconsIcon icon={ArrowRight01Icon} size={18} aria-hidden="true" />
-              </button>
-            </span>
-          )}
+          <InfoHalaman awal={awal} jumlahTampil={tampil.length} total={cocok.length} satuan="usaha" />
+          <Halaman curPage={curPage} totalPage={totalPage} setPage={setPage} />
         </div>
       </section>
     </>

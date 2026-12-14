@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useIngat } from "./ingat";
+import Halaman, { potongHalaman, InfoHalaman } from "./Halaman";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { RTS, MONTHS, rp, iuranKey, rtOf, totalTahun } from "@/lib/umkm";
@@ -9,7 +11,7 @@ import Pilihan from "./Pilihan";
 import {
   HEADROW, TITLE, SUBTITLE, PERIODE, PERIODE_ITEM, SEG, segBtn, RINGKAS, RINGKAS_UTAMA, RINGKAS_ANGKA, RINGKAS_STRONG,
   RINGKAS_KET, RINGKAS_HP, PROGRESS, PROGRESS_ISI, RINGKAS_SISI, ringkasSel, RINGKAS_DT, RINGKAS_DD, CARD, BAR, SEARCH,
-  SEARCH_ICO, SEARCH_INPUT, SEARCH_X, EMPTY, EMPTY_TD, EMPTY_JUDUL, EMPTY_KET, BTN_PRIMARY, BTN_GHOST, SCROLL, TABLE,
+  SEARCH_ICO, SEARCH_INPUT, SEARCH_X, EMPTY, EMPTY_TD, EMPTY_JUDUL, EMPTY_KET, BTN_PRIMARY, BTN_GHOST, SCROLL, TABLE, FOOT,
 } from "./kelas";
 
 /* ---------- Buku iuran (tabel 12 bulan) ---------- */
@@ -21,10 +23,10 @@ const TD =
   "py-1.5 px-1 border-b border-p-line align-middle whitespace-nowrap group-last/row:border-b-0 group-hover/row:bg-p-soft";
 /* kolom nomor & nama menempel di kiri, kolom jumlah menempel di kanan saat tabel digeser */
 const NO = "sticky left-0 w-11 min-w-11 text-center text-p-faint tabular-nums !pl-2 !pr-1";
-const NAMA = "sticky left-11 !pl-3 !pr-4 shadow-[1px_0_0_var(--color-p-line)] min-w-40 max-w-[220px] !whitespace-normal";
-const JUM = "sticky right-0 shadow-[-1px_0_0_var(--color-p-line)] !text-right min-w-24 !text-p-text";
+const NAMA = "sticky left-11 !pl-3 !pr-4 shadow-[1px_0_0_var(--color-p-line)] w-[220px] !whitespace-normal";
+const JUM = "sticky right-0 shadow-[-1px_0_0_var(--color-p-line)] !text-right w-28 !text-p-text";
 const JUM_TD = JUM + " z-[2] bg-p-soft font-bold tabular-nums !pt-1.5 !pr-4 !pb-1.5 !pl-3";
-const BLN = "min-w-16";
+const BLN = "w-[72px]";
 const IU_NAMA = "text-[14px] font-bold leading-[1.3] wrap-anywhere";
 const IU_PEMILIK = "text-[12px] leading-[1.3] text-p-muted mt-0.5";
 /* sel bulan: tombol berisi nominal */
@@ -78,7 +80,12 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
     ["belum", "Belum", hasilCari.length - jmlSudah],
     ["sudah", "Sudah", jmlSudah],
   ];
-  const tampil = status === "semua" ? hasilCari : hasilCari.filter((d) => (status === "sudah") === lunas(d));
+  const tersaring = status === "semua" ? hasilCari : hasilCari.filter((d) => (status === "sudah") === lunas(d));
+  /* halaman kembali ke 1 setiap kali RT, pencarian, status, atau periode berganti */
+  const kunciHal = [rt, qu, status, year, bulan].join("|");
+  const [hal, setHal] = useState({ kunci: kunciHal, page: 1 });
+  const { totalPage, curPage, awal, tampil } = potongHalaman(tersaring, hal.kunci === kunciHal ? hal.page : 1);
+  const setPage = (p) => setHal({ kunci: kunciHal, page: p });
 
   /* pesan saat daftar kosong, sesuai penyebabnya */
   let kosongJudul, kosongKet;
@@ -107,9 +114,9 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
   const blnName = BULAN_PANJANG[bulan] + " " + year;
 
   const sumPerBulan = MONTHS.map((_, m) =>
-    tampil.reduce((acc, d) => acc + (iuran[iuranKey(d.id, year, m)] || 0), 0)
+    tersaring.reduce((acc, d) => acc + (iuran[iuranKey(d.id, year, m)] || 0), 0)
   );
-  const totalTampil = tampil.reduce((acc, d) => acc + totalTahun(iuran, d.id, year), 0);
+  const totalTampil = tersaring.reduce((acc, d) => acc + totalTahun(iuran, d.id, year), 0);
 
   return (
     <>
@@ -261,11 +268,11 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
               })}
             </ul>
           )}
-          <p className="p-3 text-[13px] text-p-muted bg-p-soft rounded-b-[14px]">Ganti bulan lewat pilihan Bulan di atas. Tabel setahun penuh tampil di layar yang lebih lebar.</p>
+          <p className="p-3 text-[13px] text-p-muted bg-p-soft">Ganti bulan lewat pilihan Bulan di atas. Tabel setahun penuh tampil di layar yang lebih lebar.</p>
         </div>
 
         <div className={SCROLL + " max-[760px]:hidden"}>
-          <table className={TABLE}>
+          <table className={TABLE + " table-fixed min-w-[1240px]"}>
             <thead>
               <tr>
                 <th className={TH + " " + NO + " z-[3]"}>No</th>
@@ -297,7 +304,7 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
               )}
               {tampil.map((d, idx) => (
                 <tr key={d.id} className={TR}>
-                  <td className={TD + " " + NO + " z-[2] bg-p-card"}>{idx + 1}</td>
+                  <td className={TD + " " + NO + " z-[2] bg-p-card"}>{awal + idx + 1}</td>
                   <td className={TD + " " + NAMA + " z-[2] bg-p-card"}>
                     <div className={IU_NAMA}>{d.nama}</div>
                     {(d.pemilik || semua) && (
@@ -337,6 +344,10 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
               )}
             </tbody>
           </table>
+        </div>
+        <div className={FOOT}>
+          <InfoHalaman awal={awal} jumlahTampil={tampil.length} total={tersaring.length} satuan="usaha" />
+          <Halaman curPage={curPage} totalPage={totalPage} setPage={setPage} />
         </div>
       </section>
     </>

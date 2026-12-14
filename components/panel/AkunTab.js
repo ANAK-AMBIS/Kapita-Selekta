@@ -10,6 +10,7 @@ import {
   TABLE, TH, TR, TD, EMPTY_TD, EMPTY_JUDUL, EMPTY_KET, BIZ_TEXT, BIZ_OWNER, KODE, badge, PACTIONS, ICO_BTN_BIASA,
   ICO_BTN_HAPUS, FOOT, TR_HP, TD_HP_UTAMA, TD_HP_AKSI, TD_HP_LABEL,
 } from "./kelas";
+import Halaman, { potongHalaman, InfoHalaman } from "./Halaman";
 
 /* kolom berlabel di tampilan HP (label diambil dari data-label) */
 const TD_LABEL = TD + " " + TD_HP_LABEL + " max-[760px]:before:min-w-[104px]";
@@ -19,13 +20,16 @@ export default function AkunTab({ akun, data, onBuat, onReset, onToggle, onHapus
   const [q, setQ] = useState("");
   const qu = q.trim().toLowerCase();
 
-  const tampil = qu
+  const cocok = qu
     ? akun.filter(
         (a) =>
           (a.nama_umkm || "").toLowerCase().includes(qu) ||
           (a.username || "").toLowerCase().includes(qu)
       )
     : akun;
+  const [hal, setHal] = useState({ q: qu, page: 1 }); /* halaman kembali ke 1 saat pencarian berubah */
+  const { totalPage, curPage, awal, tampil } = potongHalaman(cocok, hal.q === qu ? hal.page : 1);
+  const setPage = (p) => setHal({ q: qu, page: p });
 
   const jumlahUmkm = data.length;
   const belum = Math.max(0, jumlahUmkm - akun.length);
@@ -70,7 +74,7 @@ export default function AkunTab({ akun, data, onBuat, onReset, onToggle, onHapus
               </button>
             )}
           </label>
-          <span className={BAR_INFO}>{tampil.length} akun ditampilkan</span>
+          <span className={BAR_INFO}>{cocok.length} akun</span>
         </div>
 
         <div className={SCROLL}>
@@ -85,7 +89,7 @@ export default function AkunTab({ akun, data, onBuat, onReset, onToggle, onHapus
               </tr>
             </thead>
             <tbody className="max-[760px]:block">
-              {tampil.length === 0 && (
+              {cocok.length === 0 && (
                 <tr className={TR + " max-[760px]:block max-[760px]:p-3 max-[760px]:border-b max-[760px]:border-p-line max-[760px]:last:border-b-0"}>
                   <td colSpan={5} className={TD + " " + EMPTY_TD + " max-[760px]:block max-[760px]:p-0 max-[760px]:border-none max-[760px]:!bg-transparent"}>
                     {akun.length === 0 ? (
@@ -149,11 +153,13 @@ export default function AkunTab({ akun, data, onBuat, onReset, onToggle, onHapus
           </table>
         </div>
 
+        <p className="px-4 py-3 border-t border-p-line text-[13px] text-p-muted">
+          Akun dibuat admin setelah pemilik usaha menghubungi lewat WhatsApp. Pemilik usaha bisa
+          mengubah data usahanya sendiri setelah masuk.
+        </p>
         <div className={FOOT}>
-          <span>
-            Akun dibuat admin setelah pemilik usaha menghubungi lewat WhatsApp. Pemilik usaha bisa
-            mengubah data usahanya sendiri setelah masuk.
-          </span>
+          <InfoHalaman awal={awal} jumlahTampil={tampil.length} total={cocok.length} satuan="akun" />
+          <Halaman curPage={curPage} totalPage={totalPage} setPage={setPage} />
         </div>
       </section>
     </>
