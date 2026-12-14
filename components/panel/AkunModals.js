@@ -2,6 +2,15 @@
 
 import { useState } from "react";
 import Modal from "./Modal";
+import {
+  BTN_PRIMARY, BTN_GHOST, BTN_DANGER_SOLID, SPIN, KODE, FORM, FIELD, LABEL, NOTE, FIELD_ERR, INPUT, SWITCH, SWITCH_INPUT,
+  INFO_BOX, INFO_NAMA, INFO_BULAN, ACTIONS, HAPUS_TXT, DATA_LIST, DATA_ROW, DATA_DT, DATA_DD,
+} from "./kelas";
+
+/* baris input sandi + tombol "Acak" */
+const PASSROW = "flex gap-2";
+const INPUT_SANDI = INPUT + " flex-1 min-w-0";
+const BTN_ACAK = BTN_GHOST + " !px-3.5";
 import Pilihan from "./Pilihan";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Copy01Icon, WhatsappIcon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
@@ -43,41 +52,41 @@ function Kredensial({ nama, username, password, onSelesai }) {
   }
 
   return (
-    <div className="pform">
-      <div className="pinfo-box pakun-ok">
-        <div className="nama">
+    <div className={FORM}>
+      <div className={INFO_BOX}>
+        <div className={INFO_NAMA + " flex items-center gap-1.5 text-p-green-dark"}>
           <HugeiconsIcon icon={CheckmarkCircle02Icon} size={18} aria-hidden="true" />
           Akun siap dipakai
         </div>
-        <div className="bulan">{nama}</div>
+        <div className={INFO_BULAN}>{nama}</div>
       </div>
 
-      <p className="pfoto-note">
+      <p className={NOTE}>
         Kirim kredensial ini ke pemilik usaha. Kata sandi hanya ditampilkan sekali di layar ini.
       </p>
 
-      <dl className="pdata-list pakun-kred">
-        <div>
-          <dt>Nama pengguna</dt>
-          <dd><code>{username}</code></dd>
+      <dl className={DATA_LIST + " !mt-0"}>
+        <div className={DATA_ROW}>
+          <dt className={DATA_DT}>Nama pengguna</dt>
+          <dd className={DATA_DD}><code className={KODE}>{username}</code></dd>
         </div>
-        <div>
-          <dt>Kata sandi</dt>
-          <dd><code>{password}</code></dd>
+        <div className={DATA_ROW}>
+          <dt className={DATA_DT}>Kata sandi</dt>
+          <dd className={DATA_DD}><code className={KODE}>{password}</code></dd>
         </div>
       </dl>
 
-      <div className="pakun-salin">
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
-          className="pbtn-ghost"
+          className={BTN_GHOST + " no-underline max-[760px]:flex-[1_1_100%]"}
           onClick={() => salin("kredensial", "Nama pengguna: " + username + "\nKata sandi: " + password)}
         >
           <HugeiconsIcon icon={Copy01Icon} size={18} aria-hidden="true" />
           {tersalin === "kredensial" ? "Tersalin" : "Salin kredensial"}
         </button>
         <a
-          className="pbtn-primary"
+          className={BTN_PRIMARY + " no-underline max-[760px]:flex-[1_1_100%]"}
           href={"https://wa.me/?text=" + encodeURIComponent(teksWhatsapp(nama, username, password))}
           target="_blank"
           rel="noopener noreferrer"
@@ -87,8 +96,8 @@ function Kredensial({ nama, username, password, onSelesai }) {
         </a>
       </div>
 
-      <div className="pmodal-actions">
-        <button type="button" className="pbtn-primary pbtn-lebar" onClick={onSelesai} data-autofocus>
+      <div className={ACTIONS}>
+        <button type="button" className={BTN_PRIMARY} onClick={onSelesai} data-autofocus>
           Selesai
         </button>
       </div>
@@ -126,7 +135,7 @@ export function AkunBuatModal({ daftarUmkm, awalUmkmId, onSimpan, onClose }) {
 
   if (selesai) {
     return (
-      <Modal title="Akun UMKM dibuat" onClose={onClose} className="small">
+      <Modal title="Akun UMKM dibuat" onClose={onClose} ukuran="small">
         <Kredensial {...selesai} onSelesai={onClose} />
       </Modal>
     );
@@ -134,64 +143,64 @@ export function AkunBuatModal({ daftarUmkm, awalUmkmId, onSimpan, onClose }) {
 
   if (!daftarUmkm.length) {
     return (
-      <Modal title="Buatkan akun UMKM" onClose={onClose} className="small">
-        <p className="phapus-txt">Semua UMKM di direktori sudah punya akun. Hapus akun lama dulu bila ingin membuat ulang.</p>
-        <div className="pmodal-actions">
-          <button type="button" className="pbtn-primary" onClick={onClose} data-autofocus>Selesai</button>
+      <Modal title="Buatkan akun UMKM" onClose={onClose} ukuran="small">
+        <p className={HAPUS_TXT}>Semua UMKM di direktori sudah punya akun. Hapus akun lama dulu bila ingin membuat ulang.</p>
+        <div className={ACTIONS}>
+          <button type="button" className={BTN_PRIMARY} onClick={onClose} data-autofocus>Selesai</button>
         </div>
       </Modal>
     );
   }
 
   return (
-    <Modal title="Buatkan akun UMKM" onClose={onClose} className="small">
-      <form className="pform" onSubmit={submit} noValidate aria-busy={sibuk}>
-        <div className="pfield">
-          <span className="plabel" id="lblAkunUmkm">UMKM</span>
+    <Modal title="Buatkan akun UMKM" onClose={onClose} ukuran="small">
+      <form className={FORM} onSubmit={submit} noValidate aria-busy={sibuk}>
+        <div className={FIELD}>
+          <span className={LABEL} id="lblAkunUmkm">UMKM</span>
           <Pilihan
             id="fAkunUmkm" labelId="lblAkunUmkm" value={umkmId}
             options={daftarUmkm.map((u) => ({ value: u.id, label: u.nama }))}
             onChange={setUmkmId}
           />
-          {err.umkm && <span className="pfield-err" role="alert">{err.umkm}</span>}
+          {err.umkm && <span className={FIELD_ERR} role="alert">{err.umkm}</span>}
         </div>
 
-        <div className="pfield">
-          <label className="plabel" htmlFor="fAkunUser">Nama pengguna</label>
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fAkunUser">Nama pengguna</label>
           <input
-            id="fAkunUser" className="input" value={username} autoComplete="off" spellCheck={false}
+            id="fAkunUser" className={INPUT} value={username} autoComplete="off" spellCheck={false}
             placeholder="contoh: warungbusari" data-autofocus
             onChange={(e) => { setUsername(e.target.value.toLowerCase()); if (err.username) setErr({ ...err, username: "" }); }}
             aria-invalid={err.username ? true : undefined}
           />
-          <span className="pfoto-note">Dipakai untuk masuk. Huruf kecil, tanpa spasi.</span>
-          {err.username && <span className="pfield-err" role="alert">{err.username}</span>}
+          <span className={NOTE}>Dipakai untuk masuk. Huruf kecil, tanpa spasi.</span>
+          {err.username && <span className={FIELD_ERR} role="alert">{err.username}</span>}
         </div>
 
-        <div className="pfield">
-          <label className="plabel" htmlFor="fAkunPass">Kata sandi</label>
-          <div className="pakun-passrow">
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fAkunPass">Kata sandi</label>
+          <div className={PASSROW}>
             <input
-              id="fAkunPass" className="input" type={tampilSandi ? "text" : "password"} value={password}
+              id="fAkunPass" className={INPUT_SANDI} type={tampilSandi ? "text" : "password"} value={password}
               autoComplete="new-password" spellCheck={false}
               onChange={(e) => { setPassword(e.target.value); if (err.password) setErr({ ...err, password: "" }); }}
               aria-invalid={err.password ? true : undefined}
             />
-            <button type="button" className="pbtn-ghost pakun-mini" onClick={() => setPassword(acakSandi())}>
+            <button type="button" className={BTN_ACAK} onClick={() => setPassword(acakSandi())}>
               Acak
             </button>
           </div>
-          <label className="pkat-switch">
-            <input type="checkbox" checked={tampilSandi} onChange={(e) => setTampilSandi(e.target.checked)} />
+          <label className={SWITCH}>
+            <input className={SWITCH_INPUT} type="checkbox" checked={tampilSandi} onChange={(e) => setTampilSandi(e.target.checked)} />
             <span>Tampilkan kata sandi</span>
           </label>
-          {err.password && <span className="pfield-err" role="alert">{err.password}</span>}
+          {err.password && <span className={FIELD_ERR} role="alert">{err.password}</span>}
         </div>
 
-        <div className="pmodal-actions">
-          <button type="button" className="pbtn-ghost" onClick={onClose} disabled={sibuk}>Batal</button>
-          <button type="submit" className="pbtn-primary pbtn-lebar" disabled={sibuk}>
-            {sibuk && <span className="pbtn-spin" aria-hidden="true" />}
+        <div className={ACTIONS}>
+          <button type="button" className={BTN_GHOST} onClick={onClose} disabled={sibuk}>Batal</button>
+          <button type="submit" className={BTN_PRIMARY} disabled={sibuk}>
+            {sibuk && <span className={SPIN} aria-hidden="true" />}
             {sibuk ? "Membuat..." : "Buat akun"}
           </button>
         </div>
@@ -222,50 +231,50 @@ export function AkunResetModal({ akun, onSimpan, onClose }) {
 
   if (selesai) {
     return (
-      <Modal title="Kata sandi direset" onClose={onClose} className="small">
+      <Modal title="Kata sandi direset" onClose={onClose} ukuran="small">
         <Kredensial nama={akun.nama_umkm} username={akun.username} password={password} onSelesai={onClose} />
       </Modal>
     );
   }
 
   return (
-    <Modal title="Reset kata sandi" onClose={onClose} className="small">
-      <form className="pform" onSubmit={submit} noValidate aria-busy={sibuk}>
-        <div className="pinfo-box">
-          <div className="nama">{akun.nama_umkm}</div>
-          <div className="bulan">{akun.username}</div>
+    <Modal title="Reset kata sandi" onClose={onClose} ukuran="small">
+      <form className={FORM} onSubmit={submit} noValidate aria-busy={sibuk}>
+        <div className={INFO_BOX}>
+          <div className={INFO_NAMA}>{akun.nama_umkm}</div>
+          <div className={INFO_BULAN}>{akun.username}</div>
         </div>
-        <p className="pfoto-note">Sesi yang sedang aktif milik akun ini akan langsung keluar setelah sandi direset.</p>
+        <p className={NOTE}>Sesi yang sedang aktif milik akun ini akan langsung keluar setelah sandi direset.</p>
 
-        <div className="pfield">
-          <label className="plabel" htmlFor="fResetPass">Kata sandi baru</label>
-          <div className="pakun-passrow">
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fResetPass">Kata sandi baru</label>
+          <div className={PASSROW}>
             <input
-              id="fResetPass" className="input" type="text" value={password} autoComplete="new-password"
+              id="fResetPass" className={INPUT_SANDI} type="text" value={password} autoComplete="new-password"
               spellCheck={false} data-autofocus
               onChange={(e) => { setPassword(e.target.value); setErr(""); }}
               aria-invalid={err ? true : undefined}
             />
-            <button type="button" className="pbtn-ghost pakun-mini" onClick={() => { setPassword(acakSandi()); setErr(""); }}>
+            <button type="button" className={BTN_ACAK} onClick={() => { setPassword(acakSandi()); setErr(""); }}>
               Acak
             </button>
           </div>
         </div>
-        <div className="pfield">
-          <label className="plabel" htmlFor="fResetPass2">Ulangi kata sandi baru</label>
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fResetPass2">Ulangi kata sandi baru</label>
           <input
-            id="fResetPass2" className="input" type="text" value={ulang} autoComplete="new-password"
+            id="fResetPass2" className={INPUT} type="text" value={ulang} autoComplete="new-password"
             spellCheck={false}
             onChange={(e) => { setUlang(e.target.value); setErr(""); }}
             aria-invalid={err ? true : undefined}
           />
-          {err && <span className="pfield-err" role="alert">{err}</span>}
+          {err && <span className={FIELD_ERR} role="alert">{err}</span>}
         </div>
 
-        <div className="pmodal-actions">
-          <button type="button" className="pbtn-ghost" onClick={onClose} disabled={sibuk}>Batal</button>
-          <button type="submit" className="pbtn-primary pbtn-lebar" disabled={sibuk}>
-            {sibuk && <span className="pbtn-spin" aria-hidden="true" />}
+        <div className={ACTIONS}>
+          <button type="button" className={BTN_GHOST} onClick={onClose} disabled={sibuk}>Batal</button>
+          <button type="submit" className={BTN_PRIMARY} disabled={sibuk}>
+            {sibuk && <span className={SPIN} aria-hidden="true" />}
             {sibuk ? "Menyimpan..." : "Simpan sandi baru"}
           </button>
         </div>
@@ -283,15 +292,15 @@ export function AkunHapusModal({ akun, onHapus, onClose }) {
     if (!ok) setSibuk(false);
   }
   return (
-    <Modal title="Hapus akun?" onClose={() => { if (!sibuk) onClose(); }} className="small">
-      <p className="phapus-txt">
+    <Modal title="Hapus akun?" onClose={() => { if (!sibuk) onClose(); }} ukuran="small">
+      <p className={HAPUS_TXT}>
         Akun <b>{akun.username}</b> milik <b>{akun.nama_umkm}</b> akan dihapus. Data UMKM-nya tetap ada,
         dan pemilik usaha tidak bisa masuk lagi sampai dibuatkan akun baru.
       </p>
-      <div className="pmodal-actions">
-        <button type="button" className="pbtn-ghost" onClick={onClose} data-autofocus disabled={sibuk}>Batal</button>
-        <button type="button" className="pbtn-danger pbtn-danger-solid" onClick={hapus} disabled={sibuk}>
-          {sibuk && <span className="pbtn-spin" aria-hidden="true" />}
+      <div className={ACTIONS}>
+        <button type="button" className={BTN_GHOST} onClick={onClose} data-autofocus disabled={sibuk}>Batal</button>
+        <button type="button" className={BTN_DANGER_SOLID} onClick={hapus} disabled={sibuk}>
+          {sibuk && <span className={SPIN} aria-hidden="true" />}
           {sibuk ? "Menghapus..." : "Ya, hapus akun"}
         </button>
       </div>

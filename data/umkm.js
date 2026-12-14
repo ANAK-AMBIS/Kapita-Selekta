@@ -3,6 +3,8 @@
    Dipakai untuk mengisi database saat pertama kali dijalankan.
    ============================================================ */
 
+import { GRADIEN } from "@/lib/umkm";
+
 export const KATEGORI = [
   "Kuliner",
   "Sembako",
@@ -14,28 +16,28 @@ export const KATEGORI = [
 export const KATEGORI_META = {
   "Kuliner": {
     emoji: "\u{1F372}",
-    chip: "chip chip-green",
-    img: "card-img-green",
+    chip: "inline-flex items-center gap-1 py-1.5 px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap bg-green-light text-green-dark",
+    img: GRADIEN.Kuliner,
   },
   "Sembako": {
     emoji: "\u{1F392}",
-    chip: "chip chip-amber",
-    img: "card-img-amber",
+    chip: "inline-flex items-center gap-1 py-1.5 px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap bg-amber-light text-[#8A5A00]",
+    img: GRADIEN.Sembako,
   },
   "Kerajinan": {
     emoji: "\u{1FA9E}",
-    chip: "chip chip-blue",
-    img: "card-img-blue",
+    chip: "inline-flex items-center gap-1 py-1.5 px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap bg-blue-light text-[#1E4FA8]",
+    img: GRADIEN.Kerajinan,
   },
   "Jasa": {
     emoji: "\u{1F527}",
-    chip: "chip chip-neutral",
-    img: "card-img-neutral",
+    chip: "inline-flex items-center gap-1 py-1.5 px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap bg-[#F0F2F1] text-muted",
+    img: GRADIEN.Jasa,
   },
   "Lainnya": {
     emoji: "\u{2699}\u{FE0F}",
-    chip: "chip chip-neutral",
-    img: "card-img-neutral",
+    chip: "inline-flex items-center gap-1 py-1.5 px-3.5 rounded-full text-[13px] font-semibold whitespace-nowrap bg-[#F0F2F1] text-muted",
+    img: GRADIEN.Jasa,
   },
 };
 

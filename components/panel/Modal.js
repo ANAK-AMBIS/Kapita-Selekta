@@ -3,13 +3,24 @@
 import { useEffect, useRef } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { ICO_BTN_BIASA } from "./kelas";
+
+/* ukuran kartu modal: biasa (600px), kecil (420px), detail (420px tanpa padding) */
+const UKURAN = {
+  biasa: "max-w-[600px] p-6 gap-[18px] overflow-y-auto max-[760px]:p-5",
+  small: "max-w-[420px] p-6 gap-[18px] overflow-y-auto max-[760px]:p-5",
+  pdet: "max-w-[420px] p-0 gap-0 overflow-x-hidden overflow-y-auto",
+};
+
+export const MODAL_HEAD = "flex items-center justify-between gap-3";
+export const MODAL_TITLE = "text-[20px] font-extrabold tracking-[-0.01em]";
 
 const FOKUSABEL = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /* Kerangka modal: tutup lewat klik latar, tombol ✕, atau Esc.
    Fokus dikunci di dalam modal (Tab tidak keluar ke halaman di belakang),
    halaman dikunci dari scroll, dan fokus dikembalikan saat modal ditutup. */
-export default function Modal({ title, onClose, className = "", children, hideHead = false }) {
+export default function Modal({ title, onClose, ukuran = "biasa", children, hideHead = false }) {
   const kartu = useRef(null);
   const tutup = useRef(onClose);
   tutup.current = onClose;
@@ -43,12 +54,30 @@ export default function Modal({ title, onClose, className = "", children, hideHe
   }, []);
 
   return (
-    <div className="pmodal" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={kartu} tabIndex={-1} className={"pmodal-card " + className} role="dialog" aria-modal="true" aria-label={title}>
+    <div
+      className={
+        "fixed inset-0 z-50 bg-[rgba(15,26,20,0.5)] flex items-center justify-center p-6 animate-pfade " +
+        "max-[760px]:p-0 max-[760px]:items-end"
+      }
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={kartu}
+        tabIndex={-1}
+        className={
+          "w-full bg-white rounded-[18px] shadow-[0_24px_64px_rgba(15,26,20,0.25)] flex flex-col " +
+          "max-h-[calc(100vh-48px)] outline-none animate-pnaik " +
+          "max-[760px]:max-h-[92vh] max-[760px]:rounded-[18px_18px_0_0] max-[760px]:animate-pnaikbawah " +
+          UKURAN[ukuran]
+        }
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+      >
         {!hideHead && (
-          <div className="pmodal-head">
-            <h2 className="pmodal-title">{title}</h2>
-            <button type="button" className="pico-btn" aria-label="Tutup" onClick={onClose}>
+          <div className={MODAL_HEAD}>
+            <h2 className={MODAL_TITLE}>{title}</h2>
+            <button type="button" className={ICO_BTN_BIASA} aria-label="Tutup" onClick={onClose}>
               <HugeiconsIcon icon={Cancel01Icon} size={18} aria-hidden="true" />
             </button>
           </div>

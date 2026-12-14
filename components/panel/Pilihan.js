@@ -74,12 +74,17 @@ export default function Pilihan({ value, onChange, options, ariaLabel, labelId, 
   }
 
   return (
-    <div ref={wadah} className={"ppilih" + (buka ? " buka" : "") + (keAtas ? " ke-atas" : "") + " " + className}>
+    <div ref={wadah} className={"relative min-w-0 " + className}>
       <button
         ref={tombol}
         id={id}
         type="button"
-        className="ppilih-btn"
+        className={
+          "w-full h-11 pl-3 pr-2.5 flex items-center justify-between gap-2 rounded-[10px] border bg-p-card " +
+          "text-[14px] max-[760px]:text-[16px] leading-[normal] font-medium text-p-text text-left cursor-pointer " +
+          "transition-[border-color,box-shadow] duration-150 ease-[ease] " +
+          (buka ? "border-p-green shadow-[0_0_0_3px_rgba(22,155,98,0.3)]" : "border-p-line-strong hover:border-p-faint")
+        }
         aria-haspopup="listbox"
         aria-expanded={buka}
         aria-controls={buka ? listId : undefined}
@@ -89,18 +94,26 @@ export default function Pilihan({ value, onChange, options, ariaLabel, labelId, 
         onClick={() => (buka ? setBuka(false) : bukaDaftar())}
         onKeyDown={onKey}
       >
-        <span className="ppilih-nilai">{terpilih ? terpilih.label : ""}</span>
-        <HugeiconsIcon icon={ArrowDown01Icon} size={18} className="ppilih-panah" aria-hidden="true" />
+        <span className="overflow-hidden text-ellipsis whitespace-nowrap">{terpilih ? terpilih.label : ""}</span>
+        <HugeiconsIcon icon={ArrowDown01Icon} size={18} className={"flex-none text-p-muted transition-[rotate] duration-150 ease-p" + (buka ? " rotate-180" : "")} aria-hidden="true" />
       </button>
       {buka && (
-        <ul ref={daftar} id={listId} role="listbox" className="ppilih-daftar" tabIndex={-1} aria-label={ariaLabel}>
+        <ul ref={daftar} id={listId} role="listbox" className={
+            "absolute z-[60] left-0 right-0 min-w-40 max-h-[264px] overflow-y-auto m-0 p-1 list-none " +
+            "bg-p-card border border-p-line-strong rounded-[10px] shadow-[0_12px_32px_rgba(15,26,20,0.14)] animate-pmuncul-cepat " +
+            (keAtas ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]")
+          } tabIndex={-1} aria-label={ariaLabel}>
           {opsi.map((o, i) => (
             <li
               key={String(o.value)}
               id={listId + "-" + i}
               role="option"
               aria-selected={i === idxNilai}
-              className={"ppilih-opsi" + (i === aktif ? " aktif" : "") + (i === idxNilai ? " dipilih" : "")}
+              className={
+                "flex items-center justify-between gap-2 min-h-10 coarse:min-h-11 px-2.5 rounded-[7px] text-[14px] cursor-pointer select-none " +
+                (i === aktif ? "bg-p-soft " : "") +
+                (i === idxNilai ? "font-bold text-p-green-dark" : "text-p-text")
+              }
               onMouseEnter={() => setAktif(i)}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pilih(i)}

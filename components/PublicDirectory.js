@@ -8,6 +8,7 @@ import PublicNavbar from "@/components/PublicNavbar";
 import UmkmCard from "@/components/UmkmCard";
 import PublicFooter from "@/components/PublicFooter";
 import JoinCta from "@/components/JoinCta";
+import { CONTAINER, FOKUS_HIJAU } from "@/components/kelas";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon, FilterHorizontalIcon } from "@hugeicons/core-free-icons";
 
@@ -16,6 +17,24 @@ import { Search01Icon, FilterHorizontalIcon } from "@hugeicons/core-free-icons";
    Data diambil dari database di server (app/page.js) lalu
    disaring di browser.
    ============================================================ */
+
+const BAYANG_TEKS = "text-shadow-[0_1px_14px_rgba(0,0,0,0.45)]";
+
+/* pilihan kategori / RT di panel filter */
+const opsiFilter = (aktif) =>
+  "py-2 px-3.5 rounded-full border text-[14px] leading-[normal] font-semibold cursor-pointer " +
+  "transition-[background,border-color,color] duration-150 ease-[ease] " +
+  (aktif
+    ? "bg-green border-green text-white"
+    : "bg-white border-line text-ink hover:border-green hover:text-green-dark hover:bg-green-light");
+
+/* tombol nomor halaman */
+const tombolHalaman = (aktif) =>
+  "min-w-10 h-10 px-3 rounded-full border text-[14px] font-semibold cursor-pointer " +
+  "transition-[background,color,border-color] duration-200 ease-[ease] disabled:opacity-40 disabled:cursor-not-allowed " +
+  (aktif
+    ? "bg-green border-green text-white"
+    : "bg-white border-line text-ink enabled:hover:border-green enabled:hover:text-green-dark");
 
 export default function PublicDirectory({ data }) {
   const [q, setQ] = useState("");
@@ -62,110 +81,184 @@ export default function PublicDirectory({ data }) {
   };
 
   return (
-    <div className="pwrap pub-page">
+    <div className="min-h-screen bg-page">
       <PublicNavbar />
       {/* Section 1: hero layar penuh dengan foto latar (ganti file public/img/hero-bg.jpg) */}
-      <section className="pub-hero" style={{ "--hero-bg": `url(/img/hero-bg.jpg)` }}>
-        <div className="container pub-hero-in">
-          <h1 className="pub-hero-title">Dukung usaha warga,<br />tumbuh bersama Dusun 6</h1>
-          <p className="pub-hero-desc">
+      <section
+        className={
+          "relative min-h-svh flex flex-col text-white " +
+          "[background:linear-gradient(180deg,rgba(8,30,20,0.55)_0%,rgba(8,30,20,0.28)_40%,rgba(8,30,20,0.18)_70%,rgba(8,30,20,0)_100%),url(/img/hero-bg.jpg)_center/cover_no-repeat] " +
+          /* fade halus dari hero ke section 2 */
+          "after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:z-0 after:pointer-events-none " +
+          "after:h-[340px] max-[640px]:after:h-[220px] " +
+          "after:bg-[linear-gradient(180deg,rgba(246,248,247,0)_0%,rgba(246,248,247,0.04)_12%,rgba(246,248,247,0.12)_24%,rgba(246,248,247,0.25)_36%,rgba(246,248,247,0.42)_48%,rgba(246,248,247,0.6)_60%,rgba(246,248,247,0.76)_72%,rgba(246,248,247,0.89)_84%,rgba(246,248,247,0.97)_93%,#F6F8F7_100%)]"
+        }
+      >
+        <div
+          className={
+            CONTAINER +
+            " relative z-[1] flex-1 flex flex-col items-center justify-center text-center gap-[22px] pt-[72px] pb-[72px] max-[640px]:pb-12"
+          }
+        >
+          <h1
+            className={
+              "text-[64px] font-extrabold tracking-[-1.5px] leading-[1.08] text-shadow-[0_2px_24px_rgba(0,0,0,0.35)] " +
+              "max-[640px]:text-[36px] max-[640px]:tracking-[-0.8px]"
+            }
+          >
+            Dukung usaha warga,<br />tumbuh bersama Dusun 6
+          </h1>
+          <p className={"text-[18px] max-w-[620px] text-[rgba(255,255,255,0.92)] max-[640px]:text-[15px] " + BAYANG_TEKS}>
             Direktori UMKM Dusun 6, Desa Way Huwi, Jati Agung, Lampung Selatan:
             kuliner, sembako, kerajinan, hingga jasa milik tetangga sekitar Anda.
           </p>
-          <div className="pub-stats">
-            <div><b>{data.length}</b><span>UMKM terdata</span></div>
-            <div><b>{new Set(data.map((d) => d.kategori)).size}</b><span>Kategori usaha</span></div>
-            <div><b>{RTS.length}</b><span>RT di Dusun 6</span></div>
+          <div className="flex gap-12 mt-7 max-[640px]:gap-7">
+            {[
+              [data.length, "UMKM terdata"],
+              [new Set(data.map((d) => d.kategori)).size, "Kategori usaha"],
+              [RTS.length, "RT di Dusun 6"],
+            ].map(([angka, label], i) => (
+              <div
+                key={label}
+                className={
+                  "flex flex-col items-center" +
+                  (i > 0 ? " border-l border-[rgba(255,255,255,0.45)] pl-12 max-[640px]:pl-7" : "")
+                }
+              >
+                <b className={"text-[30px] font-extrabold text-white leading-[1.2] max-[640px]:text-[24px] " + BAYANG_TEKS}>{angka}</b>
+                <span className={"text-[13px] text-[rgba(255,255,255,0.85)] " + BAYANG_TEKS}>{label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Section 2: pencarian + daftar */}
-      <main id="direktori" className="container pub-main">
-        <div className="section-head">
-          <h2 className="section-title">Temukan usaha di sekitar Anda</h2>
-          <p className="section-sub">Cari berdasarkan nama usaha, pemilik, lokasi, kategori, atau RT.</p>
+      <main id="direktori" className={CONTAINER + " pt-10 pb-24 max-[640px]:pt-6 max-[640px]:pb-16 bg-page"}>
+        <div className="flex flex-col items-center text-center gap-2.5 max-w-[640px] mx-auto mb-10">
+          <h2 className="text-[44px] font-extrabold leading-[1.1] tracking-[-0.03em] max-[640px]:text-[30px]">
+            Temukan usaha di sekitar Anda
+          </h2>
+          <p className="text-[16px] text-muted">Cari berdasarkan nama usaha, pemilik, lokasi, kategori, atau RT.</p>
         </div>
 
-        <div className="dir-search">
-          <label className="search-field">
+        <div className="flex justify-center items-center gap-3 mb-8">
+          <label
+            className={
+              "flex-1 flex items-center gap-3 w-[min(560px,100%)] h-[58px] m-0 pt-2 pr-2 pb-2 pl-[22px] max-[640px]:min-w-0 " +
+              "bg-white border border-line rounded-full shadow-[0_10px_30px_rgba(23,36,29,0.08)] " +
+              "transition-[box-shadow,border-color] duration-150 ease-[ease] " +
+              "focus-within:border-green focus-within:shadow-[0_10px_30px_rgba(22,155,98,0.18)]"
+            }
+          >
             <input
-              className="search-input"
+              className="flex-1 min-w-0 border-none outline-none bg-transparent text-[15px] text-ink placeholder:text-muted"
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Cari nama usaha, pemilik, atau lokasi..."
               aria-label="Cari UMKM"
             />
-            <span className="pub-search-ico" aria-hidden="true">
+            <span className="inline-flex items-center justify-center flex-none w-10 h-10 rounded-full bg-green text-white" aria-hidden="true">
               <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={2} />
             </span>
           </label>
-          <div className="pub-filter-wrap" ref={filterRef}>
+          <div className="relative flex-none" ref={filterRef}>
             <button
-              className={"pub-filter-btn" + (filterOpen || nAktif ? " aktif" : "")}
+              className={
+                "inline-flex items-center gap-2 h-[58px] min-h-0 px-5 max-[640px]:px-3.5 rounded-full border bg-white " +
+                "text-[15px] leading-[normal] font-bold cursor-pointer shadow-[0_10px_30px_rgba(23,36,29,0.08)] " +
+                "transition-[border-color,color,background] duration-150 ease-[ease] hover:border-green hover:text-green-dark " +
+                FOKUS_HIJAU +
+                (filterOpen || nAktif ? " border-green text-green-dark" : " border-line text-ink")
+              }
               onClick={() => setFilterOpen((o) => !o)}
               aria-expanded={filterOpen}
               aria-haspopup="true"
             >
               <HugeiconsIcon icon={FilterHorizontalIcon} size={18} strokeWidth={2} aria-hidden="true" />
               Filter
-              {nAktif > 0 && <span className="pub-filter-badge">{nAktif}</span>}
+              {nAktif > 0 && (
+                <span className="grid place-items-center min-w-5 h-5 px-1.5 rounded-full bg-green text-white text-[12px] font-extrabold">
+                  {nAktif}
+                </span>
+              )}
             </button>
 
             {filterOpen && (
-              <div className="pub-filter-pop" role="dialog" aria-label="Filter UMKM">
-                <div className="pub-fp-group">
-                  <span className="pub-fp-lbl">Kategori</span>
-                  <div className="pub-fp-opts">
+              <div
+                className={
+                  "absolute top-[calc(100%+10px)] right-0 z-20 w-[360px] max-[640px]:w-[min(340px,calc(100vw-32px))] " +
+                  "flex flex-col gap-[18px] p-5 bg-white border border-line rounded-[20px] shadow-[0_20px_50px_rgba(23,36,29,0.16)]"
+                }
+                role="dialog"
+                aria-label="Filter UMKM"
+              >
+                <div className="flex flex-col gap-2.5">
+                  <span className="text-[12px] font-bold tracking-[0.06em] uppercase text-muted">Kategori</span>
+                  <div className="flex flex-wrap gap-2">
                     {["Semua"].concat(KATEGORI).map((k) => (
-                      <button key={k} className={"pub-fp-opt" + (cat === k ? " aktif" : "")} onClick={() => setCat(k)}>
+                      <button key={k} className={opsiFilter(cat === k)} onClick={() => setCat(k)}>
                         {k}
                       </button>
                     ))}
                   </div>
                 </div>
-                <div className="pub-fp-group">
-                  <span className="pub-fp-lbl">RT</span>
-                  <div className="pub-fp-opts">
+                <div className="flex flex-col gap-2.5">
+                  <span className="text-[12px] font-bold tracking-[0.06em] uppercase text-muted">RT</span>
+                  <div className="flex flex-wrap gap-2">
                     {["Semua"].concat(RTS).map((r) => (
-                      <button key={r} className={"pub-fp-opt" + (rt === r ? " aktif" : "")} onClick={() => setRt(r)}>
+                      <button key={r} className={opsiFilter(rt === r)} onClick={() => setRt(r)}>
                         {r === "Semua" ? "Semua RT" : r}
                       </button>
                     ))}
                   </div>
                 </div>
-                <div className="pub-fp-foot">
-                  <button className="pub-fp-reset" onClick={() => { setCat("Semua"); setRt("Semua"); }} disabled={!nAktif}>Reset</button>
-                  <button className="pub-fp-done" onClick={() => setFilterOpen(false)}>Lihat {cocok.length} UMKM</button>
+                <div className="flex justify-between gap-2.5 pt-4 border-t border-line">
+                  <button
+                    className={
+                      "py-2.5 px-1 border-none bg-transparent text-[14px] leading-[normal] font-semibold text-muted cursor-pointer " +
+                      "enabled:hover:text-green-dark disabled:opacity-45 disabled:cursor-default"
+                    }
+                    onClick={() => { setCat("Semua"); setRt("Semua"); }}
+                    disabled={!nAktif}
+                  >
+                    Reset
+                  </button>
+                  <button
+                    className="py-2.5 px-[18px] border-none rounded-full bg-green text-white text-[14px] leading-[normal] font-bold cursor-pointer hover:bg-green-dark"
+                    onClick={() => setFilterOpen(false)}
+                  >
+                    Lihat {cocok.length} UMKM
+                  </button>
                 </div>
               </div>
             )}
           </div>
-</div>
+        </div>
 
         {cocok.length === 0 ? (
-          <p className="dir-empty">Tidak ada UMKM yang cocok dengan pencarian.</p>
+          <p className="text-center text-muted text-[15px]">Tidak ada UMKM yang cocok dengan pencarian.</p>
         ) : (
-          <div className="dir-grid">
+          <div className="grid grid-cols-3 gap-7 max-[1024px]:grid-cols-2 max-[768px]:grid-cols-1">
             {tampil.map((d) => <UmkmCard key={d.id} umkm={d} />)}
           </div>
         )}
 
         {totalPage > 1 && (
-          <nav className="pub-pager" aria-label="Halaman daftar UMKM">
-            <button className="pub-pg" onClick={() => goto(hal - 1)} disabled={hal === 1} aria-label="Halaman sebelumnya">‹</button>
+          <nav className="flex justify-center flex-wrap gap-2 mt-10" aria-label="Halaman daftar UMKM">
+            <button className={tombolHalaman(false)} onClick={() => goto(hal - 1)} disabled={hal === 1} aria-label="Halaman sebelumnya">‹</button>
             {Array.from({ length: totalPage }, (_, i) => i + 1).map((p) => (
               <button
                 key={p}
-                className={"pub-pg" + (p === hal ? " aktif" : "")}
+                className={tombolHalaman(p === hal)}
                 onClick={() => goto(p)}
                 aria-current={p === hal ? "page" : undefined}
               >
                 {p}
               </button>
             ))}
-            <button className="pub-pg" onClick={() => goto(hal + 1)} disabled={hal === totalPage} aria-label="Halaman berikutnya">›</button>
+            <button className={tombolHalaman(false)} onClick={() => goto(hal + 1)} disabled={hal === totalPage} aria-label="Halaman berikutnya">›</button>
           </nav>
         )}
       </main>

@@ -13,6 +13,17 @@ import IuranSaya from "./panel/IuranSaya";
 import { DetailModal, UmkmFormModal, HapusModal, IuranModal } from "./panel/Modals";
 import { AkunBuatModal, AkunResetModal, AkunHapusModal } from "./panel/AkunModals";
 import { useIngat, bacaIngat, simpanIngat, hapusSemuaIngat } from "./panel/ingat";
+import { AKAR, BTN_PRIMARY } from "./panel/kelas";
+
+/* layar memuat / gagal memuat */
+const MUAT = AKAR + " flex flex-col items-center justify-center gap-3.5 text-p-muted font-semibold";
+const GAGAL =
+  "max-w-[420px] p-7 text-center bg-p-card border border-p-line rounded-[14px] flex flex-col items-center gap-2 " +
+  "text-p-muted font-normal";
+const GAGAL_JUDUL = "text-[20px] text-p-text";
+const NOTIF_ITEM =
+  "pointer-events-auto flex items-center justify-between gap-3 py-3 px-4 rounded-[10px] text-[14px] font-semibold " +
+  "shadow-[0_12px_32px_rgba(15,26,20,0.18)] animate-pmuncul ";
 
 /* ============================================================
    Panel UMKM - dua role:
@@ -132,8 +143,8 @@ export default function PanelApp() {
 
   if (!siap) {
     return (
-      <div className="pwrap pmuat" role="status" aria-live="polite">
-        <span className="pmuat-spin" aria-hidden="true" />
+      <div className={MUAT} role="status" aria-live="polite">
+        <span className="w-7 h-7 rounded-full border-[3px] border-p-line border-t-p-green animate-pspin" aria-hidden="true" />
         <span>Memuat data panel...</span>
       </div>
     );
@@ -141,12 +152,12 @@ export default function PanelApp() {
 
   if (gagalMuat || !sesi) {
     return (
-      <div className="pwrap pmuat">
-        <div className="pgagal" role="alert">
-          <h1>Data panel gagal dimuat</h1>
+      <div className={MUAT}>
+        <div className={GAGAL} role="alert">
+          <h1 className={GAGAL_JUDUL}>Data panel gagal dimuat</h1>
           <p>{galat}</p>
           <p>Periksa koneksi internet, lalu muat ulang halaman.</p>
-          <button type="button" className="pbtn-primary" onClick={() => window.location.reload()}>Muat ulang</button>
+          <button type="button" className={BTN_PRIMARY + " mt-2"} onClick={() => window.location.reload()}>Muat ulang</button>
         </div>
       </div>
     );
@@ -155,11 +166,11 @@ export default function PanelApp() {
   /* akun UMKM yang data usahanya sudah dihapus admin */
   if (!admin && !data[0]) {
     return (
-      <div className="pwrap pmuat">
-        <div className="pgagal" role="alert">
-          <h1>Data usaha tidak ditemukan</h1>
+      <div className={MUAT}>
+        <div className={GAGAL} role="alert">
+          <h1 className={GAGAL_JUDUL}>Data usaha tidak ditemukan</h1>
           <p>Data UMKM untuk akun ini sudah tidak ada. Hubungi admin desa untuk mendaftarkannya kembali.</p>
-          <button type="button" className="pbtn-primary" onClick={keluar}>Keluar</button>
+          <button type="button" className={BTN_PRIMARY + " mt-2"} onClick={keluar}>Keluar</button>
         </div>
       </div>
     );
@@ -266,11 +277,20 @@ export default function PanelApp() {
   const akunSaya = admin ? null : { username: sesi.user };
 
   return (
-    <div className="pwrap">
-      <a className="pskip" href="#konten">Lewati ke konten</a>
+    <div className={AKAR}>
+      <a
+        className="absolute left-4 -top-[60px] focus:top-3 z-[100] py-2.5 px-4 rounded-[10px] bg-p-text text-white font-bold text-[14px]"
+        href="#konten"
+      >
+        Lewati ke konten
+      </a>
       <PanelNav tab={tabAktif} setTab={setTab} user={sesi.user} role={sesi.role} onKeluar={keluar} />
 
-      <main className="pmain" id="konten" tabIndex={-1}>
+      <main
+        className="max-w-[1280px] mx-auto pt-8 px-6 pb-[72px] max-[760px]:pt-5 max-[760px]:px-4 max-[760px]:pb-14 focus:outline-none"
+        id="konten"
+        tabIndex={-1}
+      >
         {admin ? (
           tabAktif === "kelola" ? (
             <KelolaTab
@@ -379,14 +399,25 @@ export default function PanelApp() {
       )}
 
       {/* notifikasi di atas modal, supaya galat saat menyimpan tetap terlihat */}
-      <div className="pnotif">
+      <div
+        className={
+          "fixed left-1/2 bottom-6 max-[760px]:bottom-[calc(16px+env(safe-area-inset-bottom))] z-[80] -translate-x-1/2 " +
+          "w-[min(480px,calc(100vw-32px))] flex flex-col gap-2 pointer-events-none"
+        }
+      >
         <div role="status" aria-live="polite">
-          {pesan && <div className="pnotif-item ok">{pesan}</div>}
+          {pesan && <div className={NOTIF_ITEM + "bg-p-text text-white"}>{pesan}</div>}
         </div>
         {galat && (
-          <div className="pnotif-item gagal" role="alert">
+          <div className={NOTIF_ITEM + "bg-p-red-soft text-p-red border border-[#E7B4AE]"} role="alert">
             <span>{galat}</span>
-            <button type="button" className="pnotif-x" onClick={() => setGalat("")}>Tutup</button>
+            <button
+              type="button"
+              className="min-h-9 coarse:min-h-11 px-2.5 border-none rounded-lg bg-transparent text-inherit text-[13px] leading-[normal] font-bold underline cursor-pointer"
+              onClick={() => setGalat("")}
+            >
+              Tutup
+            </button>
           </div>
         )}
       </div>

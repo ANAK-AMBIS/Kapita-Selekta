@@ -3,7 +3,12 @@
 import { useRef, useState } from "react";
 import { KATEGORI } from "@/data/umkm";
 import { RTS } from "@/lib/umkm";
-import Modal from "./Modal";
+import Modal, { MODAL_HEAD, MODAL_TITLE } from "./Modal";
+import {
+  BTN_PRIMARY, BTN_GHOST, BTN_DANGER, BTN_DANGER_SOLID, SPIN, ICO_BTN_BIASA, KODE, FORM, SECT, SECT_LANJUT, SECT_TITLE,
+  FIELD, LABEL, OPSI, NOTE, FIELD_ERR, ROW2, INPUT, SWITCH, SWITCH_INPUT, INFO_BOX, INFO_NAMA, INFO_BULAN, ACTIONS, KIRI,
+  STICKY, HAPUS_TXT,
+} from "./kelas";
 import Pilihan from "./Pilihan";
 
 import KategoriIcon from "@/components/KategoriIcon";
@@ -14,41 +19,62 @@ const MAKS_GALERI = 8;
 const MAKS_PRODUK = 20;
 const NOMINAL_CEPAT = [5000, 10000, 20000, 50000];
 
+/* ---------- Kelas khusus modal UMKM ---------- */
+const DET_FOTO = "block w-full h-[230px] max-[640px]:h-[180px] object-cover border-b border-line";
+const DET_ROW = "flex justify-between gap-4 py-3 border-b border-p-line";
+const DET_DT = "text-[13px] font-medium tracking-normal normal-case text-p-muted";
+const DET_DD = "text-[14px] font-semibold text-right text-ink";
+
+/* pratinjau foto utama */
+const FOTO_PREV =
+  "w-[88px] h-[88px] rounded-[10px] object-cover border border-p-line-strong grid place-items-center " +
+  "text-[12px] text-p-faint bg-p-soft";
+/* tombol hapus kecil di pojok foto galeri / produk */
+const GAL_DEL =
+  "absolute top-1 right-1 grid place-items-center border-none text-white cursor-pointer " +
+  "bg-[rgba(23,36,29,0.7)] hover:bg-[#C0392B] ";
+/* input dalam kartu produk */
+const INPUT_KAT = INPUT;
+
 /* ---------- Detail UMKM ---------- */
 export function DetailModal({ umkm: d, akun, onClose, onUbah, onBuatAkun }) {
   return (
-    <Modal title={d.nama} onClose={onClose} className="pdet" hideHead>
+    <Modal title={d.nama} onClose={onClose} ukuran="pdet" hideHead>
       {d.foto ? (
-        <img className="pdet-foto" src={d.foto} alt={"Foto " + d.nama} />
+        <img className={DET_FOTO} src={d.foto} alt={"Foto " + d.nama} />
       ) : (
-        <div className="pdet-foto pdet-foto-kosong">
+        <div
+          className={
+            DET_FOTO + " !h-[140px] object-cover flex flex-col items-center justify-center gap-2 bg-p-soft text-p-muted text-[13px]"
+          }
+        >
           <KategoriIcon kategori={d.kategori} size={40} strokeWidth={1.4} />
           <span>Belum ada foto</span>
         </div>
       )}
-      <div className="pmodal-head">
-        <h2 className="pmodal-title">{d.nama}</h2>
-        <button type="button" className="pico-btn" aria-label="Tutup" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} size={18} aria-hidden="true" /></button>
+      <div className={MODAL_HEAD + " pt-5 px-6"}>
+        <h2 className={MODAL_TITLE}>{d.nama}</h2>
+        <button type="button" className={ICO_BTN_BIASA} aria-label="Tutup" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} size={18} aria-hidden="true" /></button>
       </div>
-      {d.pemilik && <p className="pdet-owner">{d.pemilik}</p>}
-      <dl className="pdet-rows">
-        <div><dt>Kategori</dt><dd>{d.kategori}</dd></div>
-        <div><dt>RT</dt><dd>{d.rt || "-"}</dd></div>
-        <div><dt>Alamat usaha</dt><dd>{d.lokasi || "-"}</dd></div>
-        <div><dt>Katalog</dt><dd>{d.produk_aktif ? "Aktif" : "Nonaktif"}</dd></div>
+      {d.pemilik && <p className="px-6 mt-0.5 text-[14px] text-muted">{d.pemilik}</p>}
+      <dl className="mt-4 mx-6 mb-0 px-4 flex flex-col gap-0 bg-p-soft border border-p-line rounded-[10px]">
+        <div className={DET_ROW}><dt className={DET_DT}>Kategori</dt><dd className={DET_DD}>{d.kategori}</dd></div>
+        <div className={DET_ROW}><dt className={DET_DT}>RT</dt><dd className={DET_DD}>{d.rt || "-"}</dd></div>
+        <div className={DET_ROW}><dt className={DET_DT}>Alamat usaha</dt><dd className={DET_DD}>{d.lokasi || "-"}</dd></div>
+        <div className={DET_ROW}><dt className={DET_DT}>Katalog</dt><dd className={DET_DD}>{d.produk_aktif ? "Aktif" : "Nonaktif"}</dd></div>
         {akun && (
-          <div>
-            <dt>Akun panel</dt>
-            <dd><code className="pakun-user">{akun.username}</code>{akun.aktif ? "" : " (nonaktif)"}</dd>
+          <div className={DET_ROW}>
+            <dt className={DET_DT}>Akun panel</dt>
+            <dd className={DET_DD}><code className={KODE}>{akun.username}</code>{akun.aktif ? "" : " (nonaktif)"}</dd>
           </div>
         )}
       </dl>
-      <div className="pmodal-actions">
-        <button type="button" className="pbtn-ghost" onClick={onClose}>Tutup</button>
+      <div className={ACTIONS + " pt-5 px-6 pb-6"}>
+        <button type="button" className={BTN_GHOST} onClick={onClose}>Tutup</button>
         {!akun && onBuatAkun && (
-          <button type="button" className="pbtn-ghost" onClick={onBuatAkun}>Buatkan akun</button>
+          <button type="button" className={BTN_GHOST} onClick={onBuatAkun}>Buatkan akun</button>
         )}
-        <button type="button" className="pbtn-primary" onClick={onUbah}>
+        <button type="button" className={BTN_PRIMARY} onClick={onUbah}>
           <HugeiconsIcon icon={PencilEdit02Icon} size={18} aria-hidden="true" />
           Ubah data
         </button>
@@ -179,123 +205,146 @@ export function UmkmFormModal({ awal, rtDefault, kunciRt = false, onSimpan, onCl
 
   return (
     <Modal title={awal ? "Ubah UMKM" : "Tambah UMKM"} onClose={tutup}>
-      <form onSubmit={submit} className="pform" noValidate aria-busy={sibuk}>
-        <fieldset className="psect">
-        <legend className="psect-title">Info usaha</legend>
-        <div className="pfield">
-          <label className="plabel" htmlFor="fNama">Nama usaha</label>
+      <form onSubmit={submit} className={FORM} noValidate aria-busy={sibuk}>
+        <fieldset className={SECT}>
+        <legend className={SECT_TITLE}>Info usaha</legend>
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fNama">Nama usaha</label>
           <input
-            id="fNama" className="input" value={f.nama} placeholder="Contoh: Warung Bu Sari" data-autofocus
+            id="fNama" className={INPUT} value={f.nama} placeholder="Contoh: Warung Bu Sari" data-autofocus
             onChange={(e) => { ubah("nama")(e); if (errNama && e.target.value.trim()) setErrNama(""); }}
             aria-invalid={errNama ? true : undefined}
             aria-describedby={errNama ? "errNama" : undefined}
           />
-          {errNama && <span className="pfield-err" id="errNama" role="alert">{errNama}</span>}
+          {errNama && <span className={FIELD_ERR} id="errNama" role="alert">{errNama}</span>}
         </div>
-        <div className="pfield">
-          <label className="plabel" htmlFor="fPemilik">Nama pemilik <span className="popsi">(opsional)</span></label>
-          <input id="fPemilik" className="input" value={f.pemilik} onChange={ubah("pemilik")} placeholder="Contoh: Sari Wulandari" autoComplete="off" />
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fPemilik">Nama pemilik <span className={OPSI}>(opsional)</span></label>
+          <input id="fPemilik" className={INPUT} value={f.pemilik} onChange={ubah("pemilik")} placeholder="Contoh: Sari Wulandari" autoComplete="off" />
         </div>
-        <div className="prow-2">
-          <div className="pfield">
-            <span className="plabel" id="lblKategori">Kategori</span>
+        <div className={ROW2}>
+          <div className={FIELD}>
+            <span className={LABEL} id="lblKategori">Kategori</span>
             <Pilihan id="fKategori" labelId="lblKategori" value={f.kategori} options={KATEGORI} onChange={(v) => setF({ ...f, kategori: v })} />
           </div>
-          <div className="pfield">
-            <span className="plabel" id="lblRt">RT</span>
+          <div className={FIELD}>
+            <span className={LABEL} id="lblRt">RT</span>
             {kunciRt ? (
               <>
-                <div className="pakun-kunci" aria-labelledby="lblRt">{f.rt}</div>
-                <span className="pfoto-note">RT hanya bisa diubah admin. Hubungi admin bila usaha pindah RT.</span>
+                <div
+                  className="min-h-11 flex items-center px-3 border border-dashed border-p-line-strong rounded-[10px] text-p-muted text-[14px]"
+                  aria-labelledby="lblRt">{f.rt}</div>
+                <span className={NOTE}>RT hanya bisa diubah admin. Hubungi admin bila usaha pindah RT.</span>
               </>
             ) : (
               <Pilihan id="fRt" labelId="lblRt" value={f.rt} options={RTS} onChange={(v) => setF({ ...f, rt: v })} />
             )}
           </div>
         </div>
-        <div className="pfield">
-          <label className="plabel" htmlFor="fLokasi">Alamat <span className="popsi">(opsional)</span></label>
-          <input id="fLokasi" className="input" value={f.lokasi} onChange={ubah("lokasi")} placeholder="Contoh: Jl. Raya Way Huwi" autoComplete="off" />
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fLokasi">Alamat <span className={OPSI}>(opsional)</span></label>
+          <input id="fLokasi" className={INPUT} value={f.lokasi} onChange={ubah("lokasi")} placeholder="Contoh: Jl. Raya Way Huwi" autoComplete="off" />
         </div>
-        <div className="pfield">
-          <label className="plabel" htmlFor="fMaps">Link Google Maps <span className="popsi">(opsional)</span></label>
-          <input id="fMaps" className="input" type="url" inputMode="url" value={f.maps_url} onChange={ubah("maps_url")} placeholder="https://maps.app.goo.gl/..." aria-describedby="noteMaps" />
-          <span className="pfoto-note" id="noteMaps">Di Google Maps, buka lokasi usaha, tekan Bagikan, lalu tempel tautannya di sini.</span>
+        <div className={FIELD}>
+          <label className={LABEL} htmlFor="fMaps">Link Google Maps <span className={OPSI}>(opsional)</span></label>
+          <input id="fMaps" className={INPUT} type="url" inputMode="url" value={f.maps_url} onChange={ubah("maps_url")} placeholder="https://maps.app.goo.gl/..." aria-describedby="noteMaps" />
+          <span className={NOTE} id="noteMaps">Di Google Maps, buka lokasi usaha, tekan Bagikan, lalu tempel tautannya di sini.</span>
         </div>
         </fieldset>
-        <fieldset className="psect">
-        <legend className="psect-title">Foto</legend>
-        <div className="pfield">
-          <span className="plabel">Foto utama <span className="popsi">(opsional)</span></span>
-          <div className="pfoto-row">
+        <fieldset className={SECT_LANJUT}>
+        <legend className={SECT_TITLE}>Foto</legend>
+        <div className={FIELD}>
+          <span className={LABEL}>Foto utama <span className={OPSI}>(opsional)</span></span>
+          <div className="flex items-center gap-3.5 max-[640px]:flex-col max-[640px]:items-start">
             {f.foto ? (
-              <img className="pfoto-prev" src={f.foto} alt="Pratinjau foto usaha" width={88} height={88} />
+              <img className={FOTO_PREV} src={f.foto} alt="Pratinjau foto usaha" width={88} height={88} />
             ) : (
-              <span className="pfoto-prev pfoto-empty"><HugeiconsIcon icon={Image01Icon} size={28} aria-hidden="true" /></span>
+              <span className={FOTO_PREV + " shrink-0 border-dashed"}><HugeiconsIcon icon={Image01Icon} size={28} aria-hidden="true" /></span>
             )}
-            <div className="pfoto-acts">
-              <PilihFile className="pbtn-ghost pfoto-btn" onPilih={pilihFoto}>
+            <div className="flex flex-col gap-2">
+              <PilihFile className={BTN_GHOST + " !min-h-10 coarse:!min-h-11 w-fit"} onPilih={pilihFoto}>
                 {f.foto ? "Ganti foto" : "Pilih foto"}
               </PilihFile>
               {f.foto && (
-                <button type="button" className="pbtn-danger" onClick={() => setF({ ...f, foto: "" })}>Hapus foto</button>
+                <button type="button" className={BTN_DANGER} onClick={() => setF({ ...f, foto: "" })}>Hapus foto</button>
               )}
             </div>
           </div>
-          <span className="pfoto-note">Ukuran foto dikecilkan otomatis jadi maksimal 400px.</span>
+          <span className={NOTE}>Ukuran foto dikecilkan otomatis jadi maksimal 400px.</span>
         </div>
-        <div className="pfield">
-          <span className="plabel">Galeri <span className="popsi">({f.galeri.length} dari {MAKS_GALERI})</span></span>
-          <div className="pgal">
+        <div className={FIELD}>
+          <span className={LABEL}>Galeri <span className={OPSI}>({f.galeri.length} dari {MAKS_GALERI})</span></span>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-2">
             {f.galeri.map((src, i) => (
-              <div key={i} className="pgal-item">
-                <img src={src} alt={"Foto galeri " + (i + 1)} />
-                <button type="button" className="pgal-del" aria-label={"Hapus foto galeri " + (i + 1)} onClick={() => hapusGaleri(i)}>
+              <div key={i} className="relative aspect-square rounded-[10px] overflow-hidden border border-line">
+                <img className="w-full h-full object-cover block" src={src} alt={"Foto galeri " + (i + 1)} />
+                <button
+                  type="button"
+                  className={GAL_DEL + "w-7 h-7 coarse:w-9 coarse:h-9 rounded-full"}
+                  aria-label={"Hapus foto galeri " + (i + 1)} onClick={() => hapusGaleri(i)}>
                   <HugeiconsIcon icon={Cancel01Icon} size={14} aria-hidden="true" />
                 </button>
               </div>
             ))}
             {f.galeri.length < MAKS_GALERI && (
-              <PilihFile className="pgal-add" multiple onPilih={tambahGaleri} ariaLabel="Tambah foto galeri">
+              <PilihFile
+                className={
+                  "flex flex-col items-center justify-center justify-items-center gap-0.5 aspect-square border border-dashed border-p-line-strong rounded-[10px] " +
+                  "text-[13px] leading-[normal] font-semibold text-p-green-dark cursor-pointer bg-surface " +
+                  "hover:border-p-green hover:bg-green-light"
+                }
+                multiple onPilih={tambahGaleri} ariaLabel="Tambah foto galeri">
                 <HugeiconsIcon icon={Add01Icon} size={20} aria-hidden="true" />
                 Tambah
               </PilihFile>
             )}
           </div>
-          <span className="pfoto-note">Muncul sebagai slide foto di halaman detail usaha (maksimal 1000px).</span>
+          <span className={NOTE}>Muncul sebagai slide foto di halaman detail usaha (maksimal 1000px).</span>
         </div>
         </fieldset>
-        <fieldset className="psect">
-        <legend className="psect-title">Katalog produk</legend>
-        <div className="pfield">
-          <span className="plabel">Produk <span className="popsi">({f.katalog.length} dari {MAKS_PRODUK})</span></span>
-          <label className="pkat-switch">
-            <input type="checkbox" checked={f.produk_aktif} onChange={(e) => setF({ ...f, produk_aktif: e.target.checked })} />
+        <fieldset className={SECT_LANJUT}>
+        <legend className={SECT_TITLE}>Katalog produk</legend>
+        <div className={FIELD}>
+          <span className={LABEL}>Produk <span className={OPSI}>({f.katalog.length} dari {MAKS_PRODUK})</span></span>
+          <label className={SWITCH}>
+            <input className={SWITCH_INPUT} type="checkbox" checked={f.produk_aktif} onChange={(e) => setF({ ...f, produk_aktif: e.target.checked })} />
             <span>Tampilkan katalog di halaman detail</span>
           </label>
-          <div className="pkat-list">
+          <div className="flex flex-col gap-2.5">
             {f.katalog.map((p, i) => (
-              <div key={i} className={"pkat-item" + (errProduk === i ? " salah" : "")}>
-                <PilihFile className="pkat-foto" onPilih={(e) => fotoProduk(i, e)} ariaLabel={(p.foto ? "Ganti" : "Pilih") + " foto produk " + (i + 1)}>
-                  {p.foto ? <img src={p.foto} alt="" /> : <span aria-hidden="true">+ Foto</span>}
+              <div
+                key={i}
+                className={
+                  "flex gap-2.5 items-start p-2.5 border rounded-xl bg-p-soft " +
+                  (errProduk === i ? "border-p-red" : "border-p-line")
+                }
+              >
+                <PilihFile
+                  className={
+                    "flex-none grid place-items-center w-[72px] h-[72px] p-0 overflow-hidden cursor-pointer " +
+                    "border border-dashed border-p-line-strong rounded-[10px] bg-p-card " +
+                    "text-[12px] leading-[normal] font-medium text-p-muted hover:border-p-green"
+                  }
+                  onPilih={(e) => fotoProduk(i, e)} ariaLabel={(p.foto ? "Ganti" : "Pilih") + " foto produk " + (i + 1)}>
+                  {p.foto ? <img className="w-full h-full object-cover" src={p.foto} alt="" /> : <span aria-hidden="true">+ Foto</span>}
                 </PilihFile>
-                <div className="pkat-fields">
+                <div className="flex-1 min-w-0 grid grid-cols-[1fr_1fr] max-[520px]:grid-cols-[1fr] gap-1.5">
                   <input
-                    id={"fProduk" + i} className="input" value={p.nama} placeholder="Nama produk" maxLength={80}
+                    id={"fProduk" + i} className={INPUT} value={p.nama} placeholder="Nama produk" maxLength={80}
                     aria-label={"Nama produk " + (i + 1)}
                     aria-invalid={errProduk === i ? true : undefined}
                     aria-describedby={errProduk === i ? "errProduk" : undefined}
                     onChange={(e) => { ubahProduk(i, "nama", e.target.value); if (errProduk === i && e.target.value.trim()) setErrProduk(-1); }}
                   />
-                  <input className="input" type="number" inputMode="numeric" min="0" step="500" value={p.harga} onChange={(e) => ubahProduk(i, "harga", e.target.value)} placeholder="Harga (Rp, opsional)" aria-label={"Harga produk " + (i + 1)} />
-                  <input className="input pkat-ket" value={p.keterangan} onChange={(e) => ubahProduk(i, "keterangan", e.target.value)} placeholder="Keterangan singkat (opsional)" aria-label={"Keterangan produk " + (i + 1)} maxLength={300} />
+                  <input className={INPUT} type="number" inputMode="numeric" min="0" step="500" value={p.harga} onChange={(e) => ubahProduk(i, "harga", e.target.value)} placeholder="Harga (Rp, opsional)" aria-label={"Harga produk " + (i + 1)} />
+                  <input className={INPUT_KAT + " col-[1/-1]"} value={p.keterangan} onChange={(e) => ubahProduk(i, "keterangan", e.target.value)} placeholder="Keterangan singkat (opsional)" aria-label={"Keterangan produk " + (i + 1)} maxLength={300} />
                   {errProduk === i && (
-                    <span className="pfield-err pkat-ket" id="errProduk" role="alert">Produk nomor {i + 1} belum diberi nama. Isi namanya atau hapus produk ini.</span>
+                    <span className={FIELD_ERR + " col-[1/-1]"} id="errProduk" role="alert">Produk nomor {i + 1} belum diberi nama. Isi namanya atau hapus produk ini.</span>
                   )}
                 </div>
-                <div className="pkat-acts">
-                  {p.foto && <button type="button" className="pbtn-ghost pkat-mini" onClick={() => ubahProduk(i, "foto", "")}>Hapus foto</button>}
-                  <button type="button" className="pgal-del pkat-del" aria-label={"Hapus produk " + (i + 1)} onClick={() => hapusProduk(i)}>
+                <div className="flex flex-col items-end gap-1.5">
+                  {p.foto && <button type="button" className={BTN_GHOST} onClick={() => ubahProduk(i, "foto", "")}>Hapus foto</button>}
+                  <button type="button" className={GAL_DEL + "w-9 h-9 coarse:w-11 coarse:h-11 rounded-[10px]"} aria-label={"Hapus produk " + (i + 1)} onClick={() => hapusProduk(i)}>
                     <HugeiconsIcon icon={Cancel01Icon} size={14} aria-hidden="true" />
                   </button>
                 </div>
@@ -303,20 +352,20 @@ export function UmkmFormModal({ awal, rtDefault, kunciRt = false, onSimpan, onCl
             ))}
           </div>
           {f.katalog.length < MAKS_PRODUK && (
-            <button type="button" className="pbtn-ghost pkat-add" onClick={tambahProduk}>
+            <button type="button" className={BTN_GHOST + " mt-2 self-start"} onClick={tambahProduk}>
               <HugeiconsIcon icon={Add01Icon} size={18} aria-hidden="true" />
               Tambah produk
             </button>
           )}
-          <span className="pfoto-note">
+          <span className={NOTE}>
             {f.produk_aktif ? "Pengunjung bisa melihat daftar produk ini." : "Produk tetap tersimpan, tapi pengunjung hanya melihat tulisan bahwa katalog belum aktif."}
           </span>
         </div>
         </fieldset>
-        <div className="pmodal-actions psticky">
-          <button type="button" className="pbtn-ghost" onClick={tutup} disabled={sibuk}>Batal</button>
-          <button type="submit" className="pbtn-primary pbtn-lebar" disabled={sibuk}>
-            {sibuk && <span className="pbtn-spin" aria-hidden="true" />}
+        <div className={ACTIONS + " " + STICKY}>
+          <button type="button" className={BTN_GHOST} onClick={tutup} disabled={sibuk}>Batal</button>
+          <button type="submit" className={BTN_PRIMARY} disabled={sibuk}>
+            {sibuk && <span className={SPIN} aria-hidden="true" />}
             {sibuk ? "Menyimpan..." : awal ? "Simpan perubahan" : "Simpan"}
           </button>
         </div>
@@ -334,16 +383,16 @@ export function HapusModal({ umkm: d, jmlIuran, onHapus, onClose }) {
     if (!ok) setSibuk(false);
   }
   return (
-    <Modal title="Hapus UMKM?" onClose={() => { if (!sibuk) onClose(); }} className="small">
-      <p className="phapus-txt">
+    <Modal title="Hapus UMKM?" onClose={() => { if (!sibuk) onClose(); }} ukuran="small">
+      <p className={HAPUS_TXT}>
         <b>{d.nama}</b> akan dihapus dari direktori.
         {jmlIuran > 0 && <> Sebanyak <b>{jmlIuran} catatan iuran</b> milik usaha ini juga ikut terhapus.</>}
         {" "}Tindakan ini tidak bisa dibatalkan.
       </p>
-      <div className="pmodal-actions">
-        <button type="button" className="pbtn-ghost" onClick={onClose} data-autofocus disabled={sibuk}>Batal</button>
-        <button type="button" className="pbtn-danger pbtn-danger-solid" onClick={hapus} disabled={sibuk}>
-          {sibuk && <span className="pbtn-spin" aria-hidden="true" />}
+      <div className={ACTIONS}>
+        <button type="button" className={BTN_GHOST} onClick={onClose} data-autofocus disabled={sibuk}>Batal</button>
+        <button type="button" className={BTN_DANGER_SOLID} onClick={hapus} disabled={sibuk}>
+          {sibuk && <span className={SPIN} aria-hidden="true" />}
           {sibuk ? "Menghapus..." : "Ya, hapus"}
         </button>
       </div>
@@ -377,19 +426,24 @@ export function IuranModal({ paying, nilaiAwal, onSimpan, onHapus, onClose }) {
   }
 
   return (
-    <Modal title={nilaiAwal > 0 ? "Ubah iuran" : "Catat iuran"} onClose={() => { if (!sibuk) onClose(); }} className="small">
-      <div className="pinfo-box">
-        <div className="nama">{paying.nama}</div>
-        <div className="bulan">{paying.bulanTeks}</div>
+    <Modal title={nilaiAwal > 0 ? "Ubah iuran" : "Catat iuran"} onClose={() => { if (!sibuk) onClose(); }} ukuran="small">
+      <div className={INFO_BOX}>
+        <div className={INFO_NAMA}>{paying.nama}</div>
+        <div className={INFO_BULAN}>{paying.bulanTeks}</div>
       </div>
-      <form className="pform" onSubmit={simpan} noValidate aria-busy={!!sibuk}>
-      <div className="pfield">
-        <label className="plabel" htmlFor="fNominal">Nominal (Rp)</label>
-        <div className="pnominal" role="group" aria-label="Nominal cepat">
+      <form className={FORM} onSubmit={simpan} noValidate aria-busy={!!sibuk}>
+      <div className={FIELD}>
+        <label className={LABEL} htmlFor="fNominal">Nominal (Rp)</label>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Nominal cepat">
           {NOMINAL_CEPAT.map((n) => (
             <button
               key={n} type="button"
-              className={"pchip" + (Number(nominal) === n ? " aktif" : "")}
+              className={
+                "min-h-10 coarse:min-h-11 px-3.5 rounded-[10px] border text-[13px] leading-[normal] font-semibold cursor-pointer tabular-nums " +
+                (Number(nominal) === n
+                  ? "bg-p-green-soft border-p-green text-p-green-dark"
+                  : "bg-p-card border-p-line-strong text-p-text hover:border-p-faint")
+              }
               aria-pressed={Number(nominal) === n}
               onClick={() => { setNominal(n); setErr(""); }}
             >
@@ -398,7 +452,7 @@ export function IuranModal({ paying, nilaiAwal, onSimpan, onHapus, onClose }) {
           ))}
         </div>
         <input
-          id="fNominal" className="input" type="number" inputMode="numeric" min={0} step={500}
+          id="fNominal" className={INPUT} type="number" inputMode="numeric" min={0} step={500}
           value={nominal}
           onChange={(e) => { setNominal(e.target.value); setErr(""); }}
           onFocus={(e) => e.target.select()}
@@ -406,17 +460,17 @@ export function IuranModal({ paying, nilaiAwal, onSimpan, onHapus, onClose }) {
           aria-describedby={err ? "errNominal" : undefined}
           data-autofocus
         />
-        {err && <span className="pfield-err" id="errNominal" role="alert">{err}</span>}
+        {err && <span className={FIELD_ERR} id="errNominal" role="alert">{err}</span>}
       </div>
-      <div className="pmodal-actions">
+      <div className={ACTIONS}>
         {nilaiAwal > 0 && (
-          <button type="button" className="pbtn-danger pkiri" disabled={!!sibuk} onClick={() => jalankan("hapus", onHapus)}>
+          <button type="button" className={BTN_DANGER + " " + KIRI} disabled={!!sibuk} onClick={() => jalankan("hapus", onHapus)}>
             {sibuk === "hapus" ? "Menghapus..." : "Hapus catatan"}
           </button>
         )}
-        <button type="button" className="pbtn-ghost" onClick={onClose} disabled={!!sibuk}>Batal</button>
-        <button type="submit" className="pbtn-primary pbtn-lebar" disabled={!!sibuk}>
-          {sibuk === "simpan" && <span className="pbtn-spin" aria-hidden="true" />}
+        <button type="button" className={BTN_GHOST} onClick={onClose} disabled={!!sibuk}>Batal</button>
+        <button type="submit" className={BTN_PRIMARY} disabled={!!sibuk}>
+          {sibuk === "simpan" && <span className={SPIN} aria-hidden="true" />}
           {sibuk === "simpan" ? "Menyimpan..." : "Simpan"}
         </button>
       </div>

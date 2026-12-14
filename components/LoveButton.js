@@ -43,14 +43,25 @@ export default function LoveButton({ umkmId, initialCount = 0 }) {
 
   return (
     <button
-      className={"love-btn" + (pop ? " pop" : "")}
+      className={
+        "inline-flex items-center gap-1.5 h-11 px-3.5 rounded-full border cursor-pointer text-[length:inherit] leading-[inherit] font-semibold " +
+        "transition-[border-color,color,background] duration-150 ease-[ease] disabled:cursor-wait " +
+        "focus-visible:outline-3 focus-visible:outline-[#e11d48] focus-visible:outline-offset-2 " +
+        "max-[860px]:shadow-[0_4px_14px_rgba(23,36,29,0.15)] " +
+        (loved
+          ? "border-[#fecdd3] text-[#e11d48] bg-[#fff1f2]"
+          : "border-line bg-white text-ink hover:border-[#e11d48] hover:text-[#e11d48] hover:bg-[#fff1f2]")
+      }
       onClick={toggle}
       disabled={busy}
       aria-pressed={loved}
       aria-label={loved ? "Batalkan love" : "Beri love"}
       title={loved ? "Batalkan love" : "Beri love"}
     >
-      <HugeiconsIcon icon={FavouriteIcon} size={20} strokeWidth={1.8} fill={loved ? "currentColor" : "none"} aria-hidden="true" />
+      <HugeiconsIcon
+        icon={FavouriteIcon} size={20} strokeWidth={1.8} fill={loved ? "currentColor" : "none"}
+        className={pop ? "animate-love-pop" : undefined} aria-hidden="true"
+      />
       <span>{count}</span>
     </button>
   );

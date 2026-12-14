@@ -5,6 +5,13 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { CheckmarkCircle02Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { MONTHS, iuranKey, rp, totalTahun } from "@/lib/umkm";
 import Pilihan from "./Pilihan";
+import {
+  HEADROW, TITLE, SUBTITLE, PERIODE, PERIODE_ITEM, RINGKAS, RINGKAS_UTAMA, RINGKAS_ANGKA, RINGKAS_STRONG, RINGKAS_KET,
+  RINGKAS_HP, PROGRESS, PROGRESS_ISI, RINGKAS_SISI, ringkasSel, RINGKAS_DT, RINGKAS_DD, CARD, BAR, BAR_INFO,
+} from "./kelas";
+
+/* status bayar per bulan */
+const STATUS = "inline-flex items-center gap-1.5 text-[13px] font-semibold tabular-nums ";
 
 const BULAN_PANJANG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
@@ -41,70 +48,86 @@ export default function IuranSaya({ umkm, iuran }) {
 
   return (
     <>
-      <div className="pheadrow">
+      <div className={HEADROW}>
         <div>
-          <h1 className="ptitle">Iuran Saya</h1>
-          <p className="psubtitle">Riwayat iuran bulanan {umkm.nama} yang dicatat admin desa.</p>
+          <h1 className={TITLE}>Iuran Saya</h1>
+          <p className={SUBTITLE}>Riwayat iuran bulanan {umkm.nama} yang dicatat admin desa.</p>
         </div>
-        <div className="pperiode">
-          <div className="pperiode-item">
+        <div className={PERIODE}>
+          <div className={PERIODE_ITEM}>
             <span id="lblTahunSaya">Tahun</span>
             <Pilihan
               id="pilTahunSaya" labelId="lblTahunSaya" value={year} onChange={setYear}
               options={opsiTahun(iuran, umkm.id, year)}
+              className="w-[110px] max-[760px]:!w-full"
             />
           </div>
         </div>
       </div>
 
-      <section className="pringkas" aria-label={"Ringkasan iuran " + year}>
-        <div className="pringkas-utama">
-          <p className="pringkas-angka">
-            <strong>{jmlLunas}</strong> dari 12 bulan sudah dibayar
+      <section className={RINGKAS} aria-label={"Ringkasan iuran " + year}>
+        <div className={RINGKAS_UTAMA}>
+          <p className={RINGKAS_ANGKA}>
+            <strong className={RINGKAS_STRONG}>{jmlLunas}</strong> dari 12 bulan sudah dibayar
           </p>
-          <p className="pringkas-ket">
+          <p className={RINGKAS_KET}>
             Tahun {year}
-            <span className="pringkas-hp"> &middot; Rp {rp(total)} total</span>
+            <span className={RINGKAS_HP}> &middot; Rp {rp(total)} total</span>
           </p>
           <div
-            className="pprogress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen}
+            className={PROGRESS} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen}
             aria-label={persen + "% bulan sudah dibayar"}
           >
-            <span style={{ width: persen + "%" }} />
+            <span className={PROGRESS_ISI} style={{ width: persen + "%" }} />
           </div>
         </div>
-        <dl className="pringkas-sisi">
-          <div><dt>Total {year}</dt><dd>Rp {rp(total)}</dd></div>
-          <div><dt>Sudah dibayar</dt><dd>{jmlLunas} bulan</dd></div>
-          <div><dt>Belum dibayar</dt><dd>{12 - jmlLunas} bulan</dd></div>
+        <dl className={RINGKAS_SISI}>
+          <div className={ringkasSel(0)}>
+            <dt className={RINGKAS_DT}>Total {year}</dt>
+            <dd className={RINGKAS_DD}>Rp {rp(total)}</dd>
+          </div>
+          <div className={ringkasSel(1)}>
+            <dt className={RINGKAS_DT}>Sudah dibayar</dt>
+            <dd className={RINGKAS_DD}>{jmlLunas} bulan</dd>
+          </div>
+          <div className={ringkasSel(2)}>
+            <dt className={RINGKAS_DT}>Belum dibayar</dt>
+            <dd className={RINGKAS_DD}>{12 - jmlLunas} bulan</dd>
+          </div>
         </dl>
       </section>
 
-      <p className="piuran-catatan">{statusBulanIni}</p>
+      <p className="mt-3 text-[13px] text-p-muted">{statusBulanIni}</p>
 
-      <section className="pcard pmt-4" aria-label={"Rincian iuran " + year}>
-        <div className="pbar">
-          <span className="pbar-info" style={{ marginLeft: 0 }}>
+      <section className={CARD} aria-label={"Rincian iuran " + year}>
+        <div className={BAR}>
+          <span className={BAR_INFO} style={{ marginLeft: 0 }}>
             Data diisi admin desa. Hubungi admin bila ada pembayaran yang belum tercatat.
           </span>
         </div>
-        <ul className="piuran-list">
+        <ul className="list-none m-0 p-0">
           {MONTHS.map((mn, m) => {
             const v = iuran[iuranKey(umkm.id, year, m)] || 0;
             const iniBulan = year === tahunIni && m === bulanIni;
             return (
-              <li key={mn} className={"piuran-item" + (iniBulan ? " kini" : "")}>
-                <span className="piuran-bulan">
+              <li
+                key={mn}
+                className={
+                  "flex items-center justify-between gap-3 py-3 px-4 border-b border-p-line last:border-b-0" +
+                  (iniBulan ? " bg-p-green-soft" : "")
+                }
+              >
+                <span className="flex items-center gap-2 text-[14px] font-semibold">
                   {BULAN_PANJANG[m]}
-                  {iniBulan && <span className="piuran-kini">bulan ini</span>}
+                  {iniBulan && <span className="py-0.5 px-2 rounded-[99px] bg-white border border-[#BFE3D0] text-p-green-dark text-[11px] font-bold tracking-[0.03em] uppercase">bulan ini</span>}
                 </span>
                 {v > 0 ? (
-                  <span className="piuran-status lunas">
+                  <span className={STATUS + "text-p-green-dark"}>
                     <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} aria-hidden="true" />
                     Rp {rp(v)}
                   </span>
                 ) : (
-                  <span className="piuran-status belum">
+                  <span className={STATUS + "text-p-faint"}>
                     <HugeiconsIcon icon={Clock01Icon} size={16} aria-hidden="true" />
                     Belum dicatat
                   </span>

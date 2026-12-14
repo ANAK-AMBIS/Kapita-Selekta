@@ -6,6 +6,36 @@ import { Search01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { RTS, MONTHS, rp, iuranKey, rtOf, totalTahun } from "@/lib/umkm";
 import { useDebounce } from "@/lib/useDebounce";
 import Pilihan from "./Pilihan";
+import {
+  HEADROW, TITLE, SUBTITLE, PERIODE, PERIODE_ITEM, SEG, segBtn, RINGKAS, RINGKAS_UTAMA, RINGKAS_ANGKA, RINGKAS_STRONG,
+  RINGKAS_KET, RINGKAS_HP, PROGRESS, PROGRESS_ISI, RINGKAS_SISI, ringkasSel, RINGKAS_DT, RINGKAS_DD, CARD, BAR, SEARCH,
+  SEARCH_ICO, SEARCH_INPUT, SEARCH_X, EMPTY, EMPTY_TD, EMPTY_JUDUL, EMPTY_KET, BTN_PRIMARY, BTN_GHOST, SCROLL, TABLE,
+} from "./kelas";
+
+/* ---------- Buku iuran (tabel 12 bulan) ---------- */
+const TH =
+  "bg-p-soft text-p-muted text-[12px] font-semibold tracking-normal normal-case text-center py-2.5 px-1 " +
+  "border-b border-p-line whitespace-nowrap";
+const TR = "group/row";
+const TD =
+  "py-1.5 px-1 border-b border-p-line align-middle whitespace-nowrap group-last/row:border-b-0 group-hover/row:bg-p-soft";
+/* kolom nomor & nama menempel di kiri, kolom jumlah menempel di kanan saat tabel digeser */
+const NO = "sticky left-0 w-11 min-w-11 text-center text-p-faint tabular-nums !pl-2 !pr-1";
+const NAMA = "sticky left-11 !pl-3 !pr-4 shadow-[1px_0_0_var(--color-p-line)] min-w-40 max-w-[220px] !whitespace-normal";
+const JUM = "sticky right-0 shadow-[-1px_0_0_var(--color-p-line)] !text-right min-w-24 !text-p-text";
+const JUM_TD = JUM + " z-[2] bg-p-soft font-bold tabular-nums !pt-1.5 !pr-4 !pb-1.5 !pl-3";
+const BLN = "min-w-16";
+const IU_NAMA = "text-[14px] font-bold leading-[1.3] wrap-anywhere";
+const IU_PEMILIK = "text-[12px] leading-[1.3] text-p-muted mt-0.5";
+/* sel bulan: tombol berisi nominal */
+const sel = (terisi) =>
+  "w-full h-[34px] coarse:h-11 px-1.5 rounded-lg border border-transparent text-[13px] leading-[normal] cursor-pointer tabular-nums " +
+  "transition-[background,border-color,color] duration-150 ease-[ease] " +
+  (terisi
+    ? "bg-p-green-soft text-p-green-dark font-bold hover:border-p-green"
+    : "bg-transparent text-p-faint font-medium hover:border-p-line-strong hover:text-p-text hover:bg-p-card");
+/* baris "Jumlah" di bawah tabel */
+const BARIS_JUMLAH = "bg-p-soft border-t border-p-line";
 
 const BULAN_PANJANG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
@@ -83,35 +113,38 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
 
   return (
     <>
-      <div className="pheadrow">
+      <div className={HEADROW}>
         <div>
-          <h1 className="ptitle">Iuran Bulanan</h1>
-          <p className="psubtitle">
-            <span className="iu-lebar-teks">Klik sel bulan di tabel untuk mencatat atau mengubah pembayaran.</span>
-            <span className="iu-hp-teks">Pilih bulan, lalu ketuk Catat di samping nama usaha.</span>
+          <h1 className={TITLE}>Iuran Bulanan</h1>
+          <p className={SUBTITLE}>
+            <span className="max-[760px]:hidden">Klik sel bulan di tabel untuk mencatat atau mengubah pembayaran.</span>
+            <span className="hidden max-[760px]:block">Pilih bulan, lalu ketuk Catat di samping nama usaha.</span>
           </p>
         </div>
-        <div className="pperiode">
-          <div className="pperiode-item">
+        <div className={PERIODE}>
+          <div className={PERIODE_ITEM}>
             <span id="lblBulan">Bulan</span>
             <Pilihan
-              id="pilBulan" labelId="lblBulan" value={bulan} onChange={setBulan}
+              id="pilBulan" labelId="lblBulan" value={bulan} onChange={setBulan} className="w-40 max-[760px]:!w-full"
               options={BULAN_PANJANG.map((mn, m) => ({ value: m, label: mn }))}
             />
           </div>
-          <div className="pperiode-item">
+          <div className={PERIODE_ITEM}>
             <span id="lblTahun">Tahun</span>
-            <Pilihan id="pilTahun" labelId="lblTahun" value={year} onChange={setYear} options={opsiTahun(iuran, year)} />
+            <Pilihan
+              id="pilTahun" labelId="lblTahun" value={year} onChange={setYear} options={opsiTahun(iuran, year)}
+              className="w-[110px] max-[760px]:!w-full"
+            />
           </div>
         </div>
       </div>
 
-      <div className="pseg" role="group" aria-label="Pilih RT">
+      <div className={SEG} role="group" aria-label="Pilih RT">
         {["Semua"].concat(RTS).map((r) => (
           <button
             key={r}
             type="button"
-            className={"pseg-btn" + (rt === r ? " aktif" : "")}
+            className={segBtn(rt === r)}
             aria-pressed={rt === r}
             onClick={() => setRt(r)}
           >
@@ -120,86 +153,104 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
         ))}
       </div>
 
-      <section className="pringkas" aria-label={"Ringkasan " + blnName}>
-        <div className="pringkas-utama">
-          <p className="pringkas-angka">
-            <strong>{sudah}</strong> dari {listRt.length} usaha sudah bayar
+      <section className={RINGKAS} aria-label={"Ringkasan " + blnName}>
+        <div className={RINGKAS_UTAMA}>
+          <p className={RINGKAS_ANGKA}>
+            <strong className={RINGKAS_STRONG}>{sudah}</strong> dari {listRt.length} usaha sudah bayar
           </p>
-          <p className="pringkas-ket">
+          <p className={RINGKAS_KET}>
             {blnName}, {rtLabel}
-            <span className="pringkas-hp"> · Rp {rp(sumBulan)} terkumpul</span>
+            <span className={RINGKAS_HP}> · Rp {rp(sumBulan)} terkumpul</span>
           </p>
           <div
-            className="pprogress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen}
+            className={PROGRESS} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen}
             aria-label={persen + "% sudah bayar"}
           >
-            <span style={{ width: persen + "%" }} />
+            <span className={PROGRESS_ISI} style={{ width: persen + "%" }} />
           </div>
         </div>
-        <dl className="pringkas-sisi">
-          <div><dt>Terkumpul {BULAN_PANJANG[bulan]}</dt><dd>Rp {rp(sumBulan)}</dd></div>
-          <div><dt>Belum bayar</dt><dd>{listRt.length - sudah} usaha</dd></div>
-          <div><dt>Total {year}</dt><dd>Rp {rp(rtTotal)}</dd></div>
+        <dl className={RINGKAS_SISI}>
+          <div className={ringkasSel(0)}>
+            <dt className={RINGKAS_DT}>Terkumpul {BULAN_PANJANG[bulan]}</dt>
+            <dd className={RINGKAS_DD}>Rp {rp(sumBulan)}</dd>
+          </div>
+          <div className={ringkasSel(1)}>
+            <dt className={RINGKAS_DT}>Belum bayar</dt>
+            <dd className={RINGKAS_DD}>{listRt.length - sudah} usaha</dd>
+          </div>
+          <div className={ringkasSel(2)}>
+            <dt className={RINGKAS_DT}>Total {year}</dt>
+            <dd className={RINGKAS_DD}>Rp {rp(rtTotal)}</dd>
+          </div>
         </dl>
       </section>
 
-      <section className="pcard pmt-4" aria-label={"Buku iuran " + rtLabel + " tahun " + year}>
-        <div className="pbar">
-          <label className="psearch">
-            <HugeiconsIcon icon={Search01Icon} size={18} className="psearch-ico" aria-hidden="true" />
+      <section className={CARD} aria-label={"Buku iuran " + rtLabel + " tahun " + year}>
+        <div className={BAR}>
+          <label className={SEARCH}>
+            <HugeiconsIcon icon={Search01Icon} size={18} className={SEARCH_ICO} aria-hidden="true" />
             <span className="sr-only">Cari usaha di buku iuran</span>
             <input
+              className={SEARCH_INPUT}
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Cari nama usaha atau pemilik"
             />
             {q && (
-              <button type="button" className="psearch-x" aria-label="Hapus pencarian" onClick={() => setQ("")}>
+              <button type="button" className={SEARCH_X} aria-label="Hapus pencarian" onClick={() => setQ("")}>
                 <HugeiconsIcon icon={Cancel01Icon} size={16} aria-hidden="true" />
               </button>
             )}
           </label>
-          <div className="pseg pstatus" role="group" aria-label={"Saring status bayar " + blnName}>
+          <div className={SEG + " !mt-0 ml-auto max-[760px]:ml-0"} role="group" aria-label={"Saring status bayar " + blnName}>
             {opsiStatus.map(([id, label, n]) => (
               <button
                 key={id}
                 type="button"
-                className={"pseg-btn" + (status === id ? " aktif" : "")}
+                className={segBtn(status === id, true)}
                 aria-pressed={status === id}
                 onClick={() => setStatus(id)}
               >
-                {label}{id !== "semua" && <span className="pstatus-ext"> bayar</span>} <span className="pstatus-n">{n}</span>
+                {label}{id !== "semua" && <span className="max-[760px]:hidden"> bayar</span>}{" "}
+                <span
+                  className={
+                    "inline-block min-w-5 ml-1 px-1.5 rounded-md text-[12px] leading-5 tabular-nums " +
+                    (status === id ? "bg-[rgba(255,255,255,0.22)] text-white" : "bg-p-soft text-p-text")
+                  }
+                >
+                  {n}
+                </span>
               </button>
             ))}
           </div>
         </div>
 
         {/* HP: daftar per usaha untuk bulan terpilih (tabel 12 bulan terlalu lebar untuk layar kecil) */}
-        <div className="iu-hp">
-          <p className="iu-hp-judul">Iuran {blnName}</p>
+        <div className="hidden max-[760px]:block">
+          <p className="pt-3 px-3 pb-1 text-[13px] font-bold text-p-muted">Iuran {blnName}</p>
           {tampil.length === 0 ? (
-            <div className="pempty">
-              <strong>{kosongJudul}</strong>
-              <span>{kosongKet}</span>
+            <div className={EMPTY}>
+              <strong className={EMPTY_JUDUL}>{kosongJudul}</strong>
+              <span className={EMPTY_KET}>{kosongKet}</span>
             </div>
           ) : (
-            <ul className="iu-hp-list">
+            <ul className="list-none m-0 p-0">
               {tampil.map((d) => {
                 const key = iuranKey(d.id, year, bulan);
                 const v = iuran[key] || 0;
                 return (
-                  <li key={d.id} className="iu-hp-item">
-                    <div className="iu-hp-info">
-                      <div className="iu-nama">{d.nama}</div>
-                      <div className="iu-pemilik">{[rtOf(d), d.pemilik].filter(Boolean).join(" · ")}</div>
-                      <div className={"iu-hp-status" + (v > 0 ? " lunas" : "")}>
+                  <li key={d.id} className="flex items-center justify-between gap-3 p-3 border-b border-p-line">
+                    <div className="min-w-0">
+                      <div className={IU_NAMA}>{d.nama}</div>
+                      <div className={IU_PEMILIK}>{[rtOf(d), d.pemilik].filter(Boolean).join(" · ")}</div>
+                      <div className={"mt-1.5 text-[13px] font-semibold " + (v > 0 ? "text-p-green-dark" : "text-p-muted")}>
                         {v > 0 ? "Sudah bayar Rp " + rp(v) : "Belum bayar"}
                       </div>
                     </div>
                     <button
                       type="button"
-                      className={v > 0 ? "pbtn-ghost iu-hp-btn" : "pbtn-primary iu-hp-btn"}
+                      className={(v > 0 ? BTN_GHOST : BTN_PRIMARY) + " flex-none min-w-[84px]"}
                       aria-label={(v > 0 ? "Ubah iuran " : "Catat iuran ") + d.nama + ", " + blnName}
                       onClick={() => onBukaIuran(key, d.nama, blnName)}
                     >
@@ -210,42 +261,47 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
               })}
             </ul>
           )}
-          <p className="iu-hp-catatan">Ganti bulan lewat pilihan Bulan di atas. Tabel setahun penuh tampil di layar yang lebih lebar.</p>
+          <p className="p-3 text-[13px] text-p-muted bg-p-soft rounded-b-[14px]">Ganti bulan lewat pilihan Bulan di atas. Tabel setahun penuh tampil di layar yang lebih lebar.</p>
         </div>
 
-        <div className="pscroll iu-lebar">
-          <table className="ptable iutable">
+        <div className={SCROLL + " max-[760px]:hidden"}>
+          <table className={TABLE}>
             <thead>
               <tr>
-                <th className="c-no">No</th>
-                <th className="c-nama hnama">Nama usaha</th>
+                <th className={TH + " " + NO + " z-[3]"}>No</th>
+                <th className={TH + " " + NAMA + " z-[3] !text-left"}>Nama usaha</th>
                 {MONTHS.map((mn, m) => (
                   <th
                     key={m}
-                    className={"th-bln" + (m === bulanBerjalan ? " bln-aktif" : "") + (m === bulan ? " bln-pilih" : "")}
+                    className={
+                      TH + " " + BLN + " " +
+                      (m === bulan
+                        ? "!text-p-green-dark !font-extrabold shadow-[inset_0_-2px_0_var(--color-p-green)]"
+                        : m === bulanBerjalan ? "!text-p-text !font-extrabold" : "")
+                    }
                   >
                     {mn}
                   </th>
                 ))}
-                <th className="hjum">Jumlah</th>
+                <th className={TH + " " + JUM + " z-[3] !pr-4"}>Jumlah</th>
               </tr>
             </thead>
             <tbody>
               {tampil.length === 0 && (
-                <tr>
-                  <td colSpan={15} className="pempty">
-                    <strong>{kosongJudul}</strong>
-                    <span>{kosongKet}</span>
+                <tr className={TR}>
+                  <td colSpan={15} className={TD + " " + EMPTY_TD}>
+                    <strong className={EMPTY_JUDUL}>{kosongJudul}</strong>
+                    <span className={EMPTY_KET}>{kosongKet}</span>
                   </td>
                 </tr>
               )}
               {tampil.map((d, idx) => (
-                <tr key={d.id}>
-                  <td className="c-no">{idx + 1}</td>
-                  <td className="c-nama">
-                    <div className="iu-nama">{d.nama}</div>
+                <tr key={d.id} className={TR}>
+                  <td className={TD + " " + NO + " z-[2] bg-p-card"}>{idx + 1}</td>
+                  <td className={TD + " " + NAMA + " z-[2] bg-p-card"}>
+                    <div className={IU_NAMA}>{d.nama}</div>
                     {(d.pemilik || semua) && (
-                      <div className="iu-pemilik">
+                      <div className={IU_PEMILIK}>
                         {[semua && rtOf(d), d.pemilik].filter(Boolean).join(" · ")}
                       </div>
                     )}
@@ -254,10 +310,10 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
                     const key = iuranKey(d.id, year, m);
                     const v = iuran[key] || 0;
                     return (
-                      <td key={key} className={"c-bln" + (m === bulan ? " bln-pilih" : "")}>
+                      <td key={key} className={TD + " " + BLN + " text-center text-[13px] cursor-default transition-[background] duration-200 ease-[ease]"}>
                         <button
                           type="button"
-                          className={"iu-sel" + (v > 0 ? " terisi" : "")}
+                          className={sel(v > 0)}
                           aria-label={d.nama + ", " + BULAN_PANJANG[m] + " " + year + ": " + (v > 0 ? "Rp " + rp(v) : "belum bayar")}
                           onClick={() => onBukaIuran(key, d.nama, BULAN_PANJANG[m] + " " + year)}
                         >
@@ -266,17 +322,17 @@ export default function IuranTab({ data, iuran, onBukaIuran }) {
                       </td>
                     );
                   })}
-                  <td className="c-jum">{rp(totalTahun(iuran, d.id, year))}</td>
+                  <td className={TD + " " + JUM_TD}>{rp(totalTahun(iuran, d.id, year))}</td>
                 </tr>
               ))}
               {tampil.length > 0 && (
-                <tr className="row-jum">
-                  <td className="c-no"></td>
-                  <td className="c-nama jum-label">{qu || status !== "semua" ? "Jumlah yang tampil" : "Jumlah"}</td>
+                <tr className={TR}>
+                  <td className={TD + " " + NO + " z-[2] " + BARIS_JUMLAH}></td>
+                  <td className={TD + " " + NAMA + " z-[2] " + BARIS_JUMLAH + " text-[13px] font-bold text-p-text normal-case tracking-normal"}>{qu || status !== "semua" ? "Jumlah yang tampil" : "Jumlah"}</td>
                   {sumPerBulan.map((sum, m) => (
-                    <td key={m} className="jum-val">{sum > 0 ? rp(sum) : "–"}</td>
+                    <td key={m} className={TD + " " + BLN + " " + BARIS_JUMLAH + " text-center text-[13px] font-bold tabular-nums"}>{sum > 0 ? rp(sum) : "–"}</td>
                   ))}
-                  <td className="c-jum">{rp(totalTampil)}</td>
+                  <td className={TD + " " + JUM_TD + " border-t"}>{rp(totalTampil)}</td>
                 </tr>
               )}
             </tbody>
