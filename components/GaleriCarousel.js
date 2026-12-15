@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, ArrowRight01Icon, Image01Icon } from "@hugeicons/core-free-icons";
 import { FOKUS_HIJAU } from "@/components/kelas";
@@ -15,20 +15,46 @@ const NAV =
 export default function GaleriCarousel({ foto = [], nama }) {
   const track = useRef(null);
   const [aktif, setAktif] = useState(0);
+  /* jumlah foto yang tampil sekaligus (3 desktop, 2 tablet, 1 ponsel) */
+  const [perLayar, setPerLayar] = useState(1);
+  /* jumlah posisi geser = jumlah titik, mis. 5 foto tampil 3 -> 3 titik */
+  const posisi = Math.max(1, foto.length - perLayar + 1);
 
-  /* slide aktif dihitung dari posisi geser (ujung kanan = slide terakhir) */
-  function onScroll() {
+  function langkah() {
     const el = track.current;
     const first = el && el.querySelector("[data-i]");
-    if (!first) return;
-    const step = first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || 0);
-    const diUjung = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-    setAktif(diUjung ? foto.length - 1 : Math.round(el.scrollLeft / step));
+    if (!first) return 0;
+    return first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || 0);
+  }
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const ukur = () => {
+      const step = langkah();
+      if (step) setPerLayar(Math.max(1, Math.round((el.clientWidth + 16) / step)));
+    };
+    ukur();
+    const ro = new ResizeObserver(ukur);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [foto.length]);
+
+  useEffect(() => {
+    setAktif((a) => Math.min(a, posisi - 1));
+  }, [posisi]);
+
+  /* posisi aktif dihitung dari posisi geser */
+  function onScroll() {
+    const el = track.current;
+    const step = langkah();
+    if (!step) return;
+    setAktif(Math.min(posisi - 1, Math.round(el.scrollLeft / step)));
   }
 
   const ke = (i) => {
     const el = track.current;
-    const idx = (i + foto.length) % foto.length;
+    const idx = (i + posisi) % posisi;
     const slide = el && el.querySelector(`[data-i="${idx}"]`);
     if (!slide) return;
     el.scrollTo({ left: slide.offsetLeft - el.offsetLeft, behavior: "smooth" });
@@ -72,7 +98,7 @@ export default function GaleriCarousel({ foto = [], nama }) {
         ))}
       </div>
 
-      {foto.length > 1 && (
+      {posisi > 1 && (
         <>
           <button className={NAV + " left-3"} aria-label="Foto sebelumnya" onClick={() => ke(aktif - 1)}>
             <HugeiconsIcon icon={ArrowLeft01Icon} size={20} strokeWidth={2} aria-hidden="true" />
@@ -81,14 +107,14 @@ export default function GaleriCarousel({ foto = [], nama }) {
             <HugeiconsIcon icon={ArrowRight01Icon} size={20} strokeWidth={2} aria-hidden="true" />
           </button>
           <div className="flex justify-center gap-2 mt-4">
-            {foto.map((_, i) => (
+            {Array.from({ length: posisi }, (_, i) => (
               <button
                 key={i}
                 className={
                   "h-2 p-0 border-none rounded-full cursor-pointer transition-[width,background] duration-200 ease-[ease] " +
                   (i === aktif ? "w-6 bg-green" : "w-2 bg-[#C7D2CE]")
                 }
-                aria-label={"Ke foto " + (i + 1)}
+                aria-label={"Ke posisi " + (i + 1) + " dari " + posisi}
                 aria-current={i === aktif}
                 onClick={() => ke(i)}
               />
