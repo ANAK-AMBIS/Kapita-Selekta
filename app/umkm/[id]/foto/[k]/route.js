@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { query } from "@/lib/server/db";
-import { idValid } from "@/lib/server/umkm";
+import { idValid, MAKS_GALERI } from "@/lib/server/umkm";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export async function GET(req, { params }) {
   const p = await params;
   const id = idValid(p.id);
   const i = p.k === "utama" ? null : idValid(p.k);
-  if (id === null || (p.k !== "utama" && i === null)) return tidakAda();
+  if (id === null || (p.k !== "utama" && (i === null || i >= MAKS_GALERI))) return tidakAda();
 
   const [row] = i === null
     ? await query("SELECT foto AS src FROM umkm WHERE id = $1", [id])
@@ -28,13 +28,13 @@ export async function GET(req, { params }) {
   const w = Number(new URL(req.url).searchParams.get("w"));
   if (LEBAR.includes(w)) {
     try {
-      body = await sharp(body).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer();
+      body = await sharp(body, { limitInputPixels: 40_000_000 }).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer();
       type = "image/webp";
     } catch { /* gagal diproses: kirim aslinya */ }
   }
 
   return new Response(body, {
-    headers: { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" },
+    headers: { "Content-Type": type, "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=31536000, immutable" },
   });
 }
 

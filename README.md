@@ -93,8 +93,9 @@ Salin `.env.example` jadi `.env.local`, lalu isi:
 | Variabel | Keterangan |
 |---|---|
 | `DATABASE_URL` | Connection string PostgreSQL (mis. dari Neon). Kosong = PGlite lokal |
-| `SESSION_SECRET` | String acak panjang untuk menandatangani cookie sesi. **Wajib diganti di produksi** |
-| `ADMIN_USER` / `ADMIN_PASS` | Akun admin panel |
+| `SESSION_SECRET` | String acak minimal 32 karakter untuk menandatangani cookie sesi. **Wajib di produksi**: kalau kosong/bawaan, login & sesi ditolak (HTTP 500) |
+| `ADMIN_USER` / `ADMIN_PASS` | Akun admin panel. `ADMIN_PASS` **wajib di produksi** (minimal 12 karakter, bukan `desa123`). Mengganti `ADMIN_PASS` langsung mengeluarkan semua sesi admin lama |
+| `DATABASE_SSL_NO_VERIFY` | Isi `1` hanya bila server Postgres memakai sertifikat self-signed (default: sertifikat diverifikasi) |
 
 ### Pindah data lokal (PGlite) ke Neon
 
