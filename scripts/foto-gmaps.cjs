@@ -19,8 +19,21 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const MAKS = 9, BATAS = 1_500_000;
 const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* maps_url berasal dari database (bisa diisi pemilik UMKM): hanya host Google
+   yang boleh diambil, termasuk tujuan akhir setelah redirect */
+const hostGoogle = (h) => h === "maps.app.goo.gl" || h === "goo.gl" || /^(www\.|maps\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$/.test(h);
+const urlGoogle = (v) => { try { const u = new URL(v); return u.protocol === "https:" && !u.username && !u.port && hostGoogle(u.hostname); } catch { return false; } };
+
 async function cariFoto(mapsUrl) {
-  const r = await fetch(mapsUrl, { headers: { "User-Agent": UA, "Accept-Language": "id,en;q=0.8" } });
+  /* redirect diikuti manual, tiap lompatan dicek host-nya (maks 5) */
+  let url = mapsUrl, r;
+  for (let lompat = 0; ; lompat++) {
+    if (lompat > 5 || !urlGoogle(url)) return [];
+    r = await fetch(url, { redirect: "manual", headers: { "User-Agent": UA, "Accept-Language": "id,en;q=0.8" } });
+    const lokasi = r.status >= 300 && r.status < 400 && r.headers.get("location");
+    if (!lokasi) break;
+    url = new URL(lokasi, url).toString();
+  }
   const t = (await r.text()).split("\\u003d").join("=").split("\\/").join("/");
   const re = /https:\/\/lh[3-6]\.googleusercontent\.com\/grass-cs\/[A-Za-z0-9_\-]+/g;
   return [...new Set(t.match(re) || [])];
@@ -34,7 +47,7 @@ async function keDataUrl(buf) {
 
 (async () => {
   const url = process.env.DATABASE_URL;
-  const pool = new Pool({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } });
+  const pool = new Pool({ connectionString: url, ssl: (() => { try { return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(url).hostname); } catch { return false; } })() ? false : { rejectUnauthorized: process.env.DATABASE_SSL_NO_VERIFY !== "1" } });
   const rows = (await pool.query(
     `SELECT id, nama, maps_url FROM umkm WHERE maps_url IS NOT NULL AND ${ID ? "id = $1" : "foto IS NULL"} ORDER BY id`,
     ID ? [ID] : [])).rows;

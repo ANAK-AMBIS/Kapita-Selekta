@@ -89,7 +89,7 @@ const SCHEMA = [
   const url = process.env.DATABASE_URL;
   const pool = new Pool({
     connectionString: url,
-    ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false },
+    ssl: (() => { try { return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(url).hostname); } catch { return false; } })() ? false : { rejectUnauthorized: process.env.DATABASE_SSL_NO_VERIFY !== "1" },
   });
   const q = (text, params) => pool.query(text, params).then((r) => r.rows);
 
