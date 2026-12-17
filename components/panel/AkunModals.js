@@ -32,7 +32,7 @@ function teksWhatsapp(nama, username, password) {
     "Halo, akun panel UMKM Way Huwi untuk " + nama + " sudah dibuat.\n\n" +
     "Nama pengguna: " + username + "\n" +
     "Kata sandi: " + password + "\n" +
-    "Masuk di: " + asal + "/loginadmin\n\n" +
+    "Masuk di: " + asal + "/login\n\n" +
     "Setelah masuk, segera ganti kata sandi lewat menu \"UMKM Saya\"."
   );
 }

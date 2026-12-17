@@ -10,7 +10,7 @@ Satu codebase **Next.js** (App Router): halaman publik, panel admin, dan backend
 
 | Folder | Isi |
 |---|---|
-| `app/` | Halaman (`/`, `/umkm/[id]`, `/loginadmin`, `/panel`) dan API (`app/api/...`) |
+| `app/` | Halaman (`/`, `/umkm/[id]`, `/login`, `/panel`) dan API (`app/api/...`) |
 | `components/` | Komponen React (direktori publik, navbar, panel admin) |
 | `lib/server/` | Kode khusus server: koneksi database, sesi admin, validasi |
 | `lib/` | Helper bersama client/server (`api.js`, `umkm.js`, `useDebounce.js`) |
@@ -36,7 +36,7 @@ Satu codebase **Next.js** (App Router): halaman publik, panel admin, dan backend
 
 ### 2. Login
 
-Halaman login (`/loginadmin`) dipakai dua jenis akun:
+Halaman login (`/login`) dipakai dua jenis akun:
 
 - **Admin desa** — kredensial dari `ADMIN_USER` / `ADMIN_PASS` (env).
 - **Akun UMKM** — dibuat admin dari panel, disimpan di tabel `akun` (sandi di-hash scrypt).
@@ -81,7 +81,7 @@ npm install
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Panel: `/loginadmin` (akun admin demo `pemdes` / `desa123`).
+Buka `http://localhost:3000`. Panel: `/login` (akun admin demo `pemdes` / `desa123`).
 Akun UMKM tidak punya akun bawaan — buat dari tab **Akun UMKM** setelah login sebagai admin.
 
 Tanpa konfigurasi apa pun, database memakai **PGlite** yang disimpan di folder `.data/` (tidak ikut di-commit). Tabel dibuat otomatis dan diisi data contoh saat pertama kali dijalankan. Hapus folder `.data/` untuk mengulang dari data contoh.

@@ -94,7 +94,7 @@ export default function PanelApp() {
         setSiap(true);
       } catch (err) {
         if (batal) return;
-        if (err.status === 401) router.replace("/loginadmin");
+        if (err.status === 401) router.replace("/login");
         else { setGalat(err.message); setGagalMuat(true); setSiap(true); }
       }
     })();
@@ -136,7 +136,7 @@ export default function PanelApp() {
     try {
       return await fn();
     } catch (err) {
-      if (err.status === 401) router.replace("/loginadmin");
+      if (err.status === 401) router.replace("/login");
       else setGalat(err.message || "Gagal terhubung ke server. Periksa koneksi lalu coba lagi.");
       return undefined;
     }

@@ -19,6 +19,10 @@ const nextConfig = {
   /* paket database berjalan di Node, jangan di-bundle */
   serverExternalPackages: ["pg", "@electric-sql/pglite"],
   poweredByHeader: false,
+  /* alamat lama login (sebelum ada akun UMKM); link lama di WhatsApp/bookmark tetap jalan */
+  async redirects() {
+    return [{ source: "/loginadmin", destination: "/login", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: headerKeamanan }];
   },

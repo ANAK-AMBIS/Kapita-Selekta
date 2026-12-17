@@ -93,7 +93,7 @@ export default function PublicNavbar({ variant = "overlay" }) {
             </Link>
           ))}
           <Link
-            href="/loginadmin"
+            href="/login"
             className={
               "inline-flex items-center gap-2 ml-2 px-[18px] py-2.5 rounded-full text-[14px] font-bold " +
               "transition-[background,color,transform] duration-150 ease-[ease] hover:-translate-y-px " +
